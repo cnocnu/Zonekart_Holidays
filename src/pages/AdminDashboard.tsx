@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import AdminNavbar from '@/components/admin/AdminNavbar';
+import { getActiveInquiries, closeInquiry } from '@/services/adminService';
 
 type Inquiry = {
   id: string;
@@ -23,7 +24,7 @@ type Inquiry = {
   selected_package: string;
   message: string | null;
   created_at: string;
-  status?: string;
+  status?: string | null;
 };
 
 const AdminDashboard = () => {
@@ -50,20 +51,8 @@ const AdminDashboard = () => {
   const fetchInquiries = async () => {
     setIsLoading(true);
     try {
-      // Create a view to get inquiries table with status column
-      const { data, error } = await supabase
-        .from('inquiries')
-        .select('*')
-        .order('created_at', { ascending: false });
-      
-      if (error) throw error;
-      
-      // Only show active inquiries
-      const activeInquiries = data.filter(
-        (inq: any) => !inq.status || inq.status !== 'closed'
-      );
-      
-      setInquiries(activeInquiries);
+      const inquiriesData = await getActiveInquiries();
+      setInquiries(inquiriesData);
     } catch (error) {
       console.error('Error fetching inquiries:', error);
       toast.error('Failed to load inquiries');
@@ -78,12 +67,7 @@ const AdminDashboard = () => {
   
   const handleCloseInquiry = async (id: string) => {
     try {
-      const { error } = await supabase
-        .from('inquiries')
-        .update({ status: 'closed' })
-        .eq('id', id);
-      
-      if (error) throw error;
+      await closeInquiry(id);
       
       // Update local state to reflect the change
       setInquiries(inquiries.filter((inq) => inq.id !== id));
