@@ -9,30 +9,6 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      customer_reviews: {
-        Row: {
-          customer_name: string | null
-          id: number
-          rating: number | null
-          review_date: string | null
-          review_text: string | null
-        }
-        Insert: {
-          customer_name?: string | null
-          id?: number
-          rating?: number | null
-          review_date?: string | null
-          review_text?: string | null
-        }
-        Update: {
-          customer_name?: string | null
-          id?: number
-          rating?: number | null
-          review_date?: string | null
-          review_text?: string | null
-        }
-        Relationships: []
-      }
       inquiries: {
         Row: {
           created_at: string
@@ -63,6 +39,30 @@ export type Database = {
           phone?: string
           selected_package?: string
           status?: string | null
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          "Photo Count": number | null
+          "Review Count": number | null
+          "Review Summary": string | null
+          "Reviewer Name": string | null
+          "Time Posted": string | null
+        }
+        Insert: {
+          "Photo Count"?: number | null
+          "Review Count"?: number | null
+          "Review Summary"?: string | null
+          "Reviewer Name"?: string | null
+          "Time Posted"?: string | null
+        }
+        Update: {
+          "Photo Count"?: number | null
+          "Review Count"?: number | null
+          "Review Summary"?: string | null
+          "Reviewer Name"?: string | null
+          "Time Posted"?: string | null
         }
         Relationships: []
       }
