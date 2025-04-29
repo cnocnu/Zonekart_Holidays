@@ -1,6 +1,5 @@
 
 import React from 'react';
-import { Star } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { getGoogleReviews, formatGoogleReviews } from '@/services/reviewsService';
 import DesktopCarousel from './reviews/DesktopCarousel';
@@ -12,7 +11,7 @@ const Testimonials = () => {
   const { toast } = useToast();
   
   // Fetch reviews from Supabase with better error handling
-  const { data: reviews = [], isLoading, error } = useQuery({
+  const { data: rawReviews = [], isLoading, error } = useQuery({
     queryKey: ['googleReviews'],
     queryFn: getGoogleReviews,
     retry: 3,
@@ -29,11 +28,14 @@ const Testimonials = () => {
     }
   });
   
-  console.log('Fetched reviews:', reviews); // Debug log
+  console.log('Raw reviews from query:', rawReviews); // Debug log
   
   // Map reviews to the format expected by the component
-  const formattedReviews = formatGoogleReviews(reviews);
-  console.log('Formatted reviews:', formattedReviews); // Debug log
+  const formattedReviews = React.useMemo(() => {
+    return formatGoogleReviews(rawReviews || []);
+  }, [rawReviews]);
+  
+  console.log('Formatted reviews in component:', formattedReviews); // Debug log
   
   if (isLoading) {
     return (

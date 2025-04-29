@@ -25,7 +25,10 @@ const Index = () => {
     retry: 3,
     staleTime: 5 * 60 * 1000, // 5 minutes
     meta: {
-      onError: (err) => console.error('Error pre-fetching reviews:', err)
+      onError: (err) => {
+        console.error('Error pre-fetching reviews:', err);
+        // We don't show a toast here as the Testimonials component will handle that
+      }
     }
   });
 
