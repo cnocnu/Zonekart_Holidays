@@ -58,21 +58,21 @@ const Testimonials = () => {
           </p>
           
           <div className="flex flex-wrap justify-center gap-2 mt-6">
-            <Badge variant="outline" className="px-4 py-2 text-sm rounded-full bg-blue-100 text-blue-800">
+            <div className="px-4 py-2 text-sm rounded-full bg-blue-100 text-blue-800 border">
               All
-            </Badge>
-            <Badge variant="outline" className="px-4 py-2 text-sm rounded-full">
+            </div>
+            <div className="px-4 py-2 text-sm rounded-full border">
               Planning (9)
-            </Badge>
-            <Badge variant="outline" className="px-4 py-2 text-sm rounded-full">
+            </div>
+            <div className="px-4 py-2 text-sm rounded-full border">
               Itinerary (6)
-            </Badge>
-            <Badge variant="outline" className="px-4 py-2 text-sm rounded-full">
+            </div>
+            <div className="px-4 py-2 text-sm rounded-full border">
               Accommodation (5)
-            </Badge>
-            <Badge variant="outline" className="px-4 py-2 text-sm rounded-full">
+            </div>
+            <div className="px-4 py-2 text-sm rounded-full border">
               Transportation (4)
-            </Badge>
+            </div>
           </div>
         </div>
         
@@ -95,7 +95,7 @@ const Testimonials = () => {
                           <div className="flex items-center gap-2">
                             <h4 className="font-bold text-lg">{testimonial.name}</h4>
                             {testimonial.isNew && (
-                              <Badge className="bg-blue-500">NEW</Badge>
+                              <div className="bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full">NEW</div>
                             )}
                           </div>
                           
@@ -167,7 +167,7 @@ const Testimonials = () => {
                   <div className="flex items-center gap-2">
                     <h4 className="font-bold text-lg">{testimonialsData[currentIndex].name}</h4>
                     {testimonialsData[currentIndex].isNew && (
-                      <Badge className="bg-blue-500">NEW</Badge>
+                      <div className="bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full">NEW</div>
                     )}
                   </div>
                   

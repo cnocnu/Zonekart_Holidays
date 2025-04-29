@@ -9,63 +9,7 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      tour_packages: {
-        Row: {
-          contact_info: string | null
-          created_at: string | null
-          destination: string | null
-          duration_nights: string | null
-          exclusions: Json | null
-          hotel: string | null
-          id: number
-          image_url: string | null
-          inclusions: Json | null
-          min_pax: string | null
-          package_name: string | null
-          price_in_inr: string | null
-          room_basis: string | null
-          terms_conditions: string | null
-          transfer_type: string | null
-          travel_dates: string | null
-        }
-        Insert: {
-          contact_info?: string | null
-          created_at?: string | null
-          destination?: string | null
-          duration_nights?: string | null
-          exclusions?: Json | null
-          hotel?: string | null
-          id?: number
-          image_url?: string | null
-          inclusions?: Json | null
-          min_pax?: string | null
-          package_name?: string | null
-          price_in_inr?: string | null
-          room_basis?: string | null
-          terms_conditions?: string | null
-          transfer_type?: string | null
-          travel_dates?: string | null
-        }
-        Update: {
-          contact_info?: string | null
-          created_at?: string | null
-          destination?: string | null
-          duration_nights?: string | null
-          exclusions?: Json | null
-          hotel?: string | null
-          id?: number
-          image_url?: string | null
-          inclusions?: Json | null
-          min_pax?: string | null
-          package_name?: string | null
-          price_in_inr?: string | null
-          room_basis?: string | null
-          terms_conditions?: string | null
-          transfer_type?: string | null
-          travel_dates?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Views: {
       [_ in never]: never
