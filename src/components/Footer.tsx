@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { MapPin, Phone, Mail } from 'lucide-react';
 
@@ -20,11 +19,11 @@ const Footer = () => {
             <div className="space-y-2 mb-4">
               <div className="flex items-start">
                 <MapPin className="h-5 w-5 mr-2 text-zonekart-orange mt-0.5" />
-                <span className="text-gray-300">Vizianagaram, Andhra Pradesh, near Visakhapatnam</span>
+                <span className="text-gray-300">1ST FLOOR, NCS MULTIPLEX, RTC Complex Area, Balaji Nagar, Vizianagaram, Andhra Pradesh 535003</span>
               </div>
               <div className="flex items-start">
                 <Phone className="h-5 w-5 mr-2 text-zonekart-orange mt-0.5" />
-                <span className="text-gray-300">+91 94935 12158</span>
+                <span className="text-gray-300">099668 65599</span>
               </div>
               <div className="flex items-start">
                 <Mail className="h-5 w-5 mr-2 text-zonekart-orange mt-0.5" />

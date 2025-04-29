@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -67,8 +66,7 @@ const InquiryForm = () => {
                 </div>
                 <div>
                   <h4 className="font-medium text-gray-800">Phone</h4>
-                  <p className="text-gray-600">+91 98765 43210</p>
-                  <p className="text-gray-600">+91 98765 43211</p>
+                  <p className="text-gray-600">099668 65599</p>
                 </div>
               </div>
               
@@ -94,8 +92,8 @@ const InquiryForm = () => {
                 </div>
                 <div>
                   <h4 className="font-medium text-gray-800">Address</h4>
-                  <p className="text-gray-600">123 Travel Avenue, Tourism District</p>
-                  <p className="text-gray-600">New Delhi, 110001, India</p>
+                  <p className="text-gray-600">1ST FLOOR, NCS MULTIPLEX, RTC Complex Area, Balaji Nagar,</p>
+                  <p className="text-gray-600">Vizianagaram, Andhra Pradesh 535003</p>
                 </div>
               </div>
             </div>
