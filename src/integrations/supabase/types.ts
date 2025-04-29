@@ -9,6 +9,30 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      google_reviews: {
+        Row: {
+          "Photo Count": string | null
+          "Review Count": string | null
+          "Review Summary": string | null
+          "Reviewer Name": string | null
+          "Time Posted": string | null
+        }
+        Insert: {
+          "Photo Count"?: string | null
+          "Review Count"?: string | null
+          "Review Summary"?: string | null
+          "Reviewer Name"?: string | null
+          "Time Posted"?: string | null
+        }
+        Update: {
+          "Photo Count"?: string | null
+          "Review Count"?: string | null
+          "Review Summary"?: string | null
+          "Reviewer Name"?: string | null
+          "Time Posted"?: string | null
+        }
+        Relationships: []
+      }
       inquiries: {
         Row: {
           created_at: string
