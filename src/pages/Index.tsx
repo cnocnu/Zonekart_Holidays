@@ -15,7 +15,9 @@ const Index = () => {
       <Hero />
       <AboutUs />
       <FeaturedPackages />
-      <Testimonials />
+      <div id="reviews">
+        <Testimonials />
+      </div>
       <InquiryForm />
       <Footer />
     </div>

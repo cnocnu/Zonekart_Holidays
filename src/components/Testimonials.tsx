@@ -2,6 +2,16 @@
 import React, { useState, useEffect } from 'react';
 import { testimonialsData } from '@/data/testimonialsData';
 import { Card } from '@/components/ui/card';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { 
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext
+} from '@/components/ui/carousel';
+import { Badge } from '@/components/ui/badge';
+import { Star, User, MessageSquare, Image as ImageIcon } from 'lucide-react';
 
 const Testimonials = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -32,98 +42,170 @@ const Testimonials = () => {
   }
   
   return (
-    <section id="testimonials" className="section-padding bg-zonekart-blue/5">
+    <section id="testimonials" className="section-padding bg-zonekart-blue/5 py-16">
       <div className="container mx-auto">
         <div className="text-center mb-12">
           <h2 className="section-title">
-            What Our <span className="gradient-text">Travelers Say</span>
+            <span className="gradient-text">5.0</span> Star Rating on Google
           </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Hear from our happy travelers about their unforgettable experiences with Zonekart Holidays.
-          </p>
-        </div>
-        
-        <div className="relative">
-          {/* Desktop Carousel */}
-          <div className="hidden md:grid grid-cols-1 md:grid-cols-3 gap-6">
-            {visibleTestimonials.map((testimonial, index) => (
-              <Card key={testimonial.id} className="testimonial-card overflow-hidden">
-                <div className="flex items-start mb-4">
-                  <div className="mr-4">
-                    <div className="w-14 h-14 rounded-full overflow-hidden">
-                      <img 
-                        src={testimonial.image} 
-                        alt={testimonial.name}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-lg">{testimonial.name}</h4>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <span className="mr-2">{testimonial.destination}</span>
-                      <span>•</span>
-                      <span className="ml-2">{testimonial.date}</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="mb-3">
-                  <div className="flex mb-1">
-                    {[...Array(5)].map((_, i) => (
-                      <svg
-                        key={i}
-                        className={`w-5 h-5 ${i < testimonial.rating ? "text-yellow-400" : "text-gray-300"}`}
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ))}
-                  </div>
-                </div>
-                
-                <p className="text-gray-700 italic">
-                  "{testimonial.comment}"
-                </p>
-              </Card>
+          <div className="flex justify-center items-center gap-2 my-2">
+            {[...Array(5)].map((_, i) => (
+              <Star key={i} className="w-6 h-6 text-yellow-400 fill-yellow-400" />
             ))}
           </div>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Based on 69 reviews from our happy travelers
+          </p>
           
-          {/* Mobile Carousel (Single Item) */}
-          <div className="md:hidden">
-            <Card className="testimonial-card overflow-hidden">
+          <div className="flex flex-wrap justify-center gap-2 mt-6">
+            <Badge variant="outline" className="px-4 py-2 text-sm rounded-full bg-blue-100 text-blue-800">
+              All
+            </Badge>
+            <Badge variant="outline" className="px-4 py-2 text-sm rounded-full">
+              Planning (9)
+            </Badge>
+            <Badge variant="outline" className="px-4 py-2 text-sm rounded-full">
+              Itinerary (6)
+            </Badge>
+            <Badge variant="outline" className="px-4 py-2 text-sm rounded-full">
+              Accommodation (5)
+            </Badge>
+            <Badge variant="outline" className="px-4 py-2 text-sm rounded-full">
+              Transportation (4)
+            </Badge>
+          </div>
+        </div>
+        
+        {/* Desktop Carousel */}
+        <div className="hidden md:block">
+          <Carousel className="w-full">
+            <CarouselContent>
+              {testimonialsData.map((testimonial) => (
+                <CarouselItem key={testimonial.id} className="md:basis-1/3">
+                  <Card className="testimonial-card h-full overflow-hidden">
+                    <div className="p-6">
+                      <div className="flex items-start mb-4">
+                        <div className="mr-4">
+                          <Avatar className="w-14 h-14">
+                            <AvatarImage src={testimonial.image} alt={testimonial.name} />
+                            <AvatarFallback>{testimonial.name.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h4 className="font-bold text-lg">{testimonial.name}</h4>
+                            {testimonial.isNew && (
+                              <Badge className="bg-blue-500">NEW</Badge>
+                            )}
+                          </div>
+                          
+                          {testimonial.reviewCount && (
+                            <div className="flex items-center text-sm text-gray-600 gap-1">
+                              <MessageSquare className="w-4 h-4" />
+                              <span>{testimonial.reviewCount} reviews</span>
+                              {testimonial.photoCount && (
+                                <>
+                                  <span>•</span>
+                                  <ImageIcon className="w-4 h-4" />
+                                  <span>{testimonial.photoCount} photos</span>
+                                </>
+                              )}
+                            </div>
+                          )}
+                          
+                          {(testimonial.destination || testimonial.date) && (
+                            <div className="flex items-center text-sm text-gray-600">
+                              {testimonial.destination && <span className="mr-2">{testimonial.destination}</span>}
+                              {testimonial.destination && testimonial.date && <span>•</span>}
+                              {testimonial.date && <span className="ml-2">{testimonial.date}</span>}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      
+                      <div className="mb-3">
+                        <div className="flex mb-1">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`w-5 h-5 ${i < testimonial.rating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <p className="text-gray-700 italic">
+                        "{testimonial.comment}"
+                      </p>
+                    </div>
+                  </Card>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <div className="hidden md:flex justify-center mt-4">
+              <CarouselPrevious className="static transform-none mx-2" />
+              <CarouselNext className="static transform-none mx-2" />
+            </div>
+          </Carousel>
+        </div>
+          
+        {/* Mobile Carousel (Single Item) */}
+        <div className="md:hidden">
+          <Card className="testimonial-card overflow-hidden">
+            <div className="p-6">
               <div className="flex items-start mb-4">
                 <div className="mr-4">
-                  <div className="w-14 h-14 rounded-full overflow-hidden">
-                    <img 
+                  <Avatar className="w-14 h-14">
+                    <AvatarImage 
                       src={testimonialsData[currentIndex].image} 
                       alt={testimonialsData[currentIndex].name}
-                      className="w-full h-full object-cover"
                     />
-                  </div>
+                    <AvatarFallback>{testimonialsData[currentIndex].name.charAt(0)}</AvatarFallback>
+                  </Avatar>
                 </div>
                 <div>
-                  <h4 className="font-bold text-lg">{testimonialsData[currentIndex].name}</h4>
-                  <div className="flex items-center text-sm text-gray-600">
-                    <span className="mr-2">{testimonialsData[currentIndex].destination}</span>
-                    <span>•</span>
-                    <span className="ml-2">{testimonialsData[currentIndex].date}</span>
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-bold text-lg">{testimonialsData[currentIndex].name}</h4>
+                    {testimonialsData[currentIndex].isNew && (
+                      <Badge className="bg-blue-500">NEW</Badge>
+                    )}
                   </div>
+                  
+                  {testimonialsData[currentIndex].reviewCount && (
+                    <div className="flex items-center text-sm text-gray-600 gap-1">
+                      <MessageSquare className="w-4 h-4" />
+                      <span>{testimonialsData[currentIndex].reviewCount} reviews</span>
+                      {testimonialsData[currentIndex].photoCount && (
+                        <>
+                          <span>•</span>
+                          <ImageIcon className="w-4 h-4" />
+                          <span>{testimonialsData[currentIndex].photoCount} photos</span>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  
+                  {(testimonialsData[currentIndex].destination || testimonialsData[currentIndex].date) && (
+                    <div className="flex items-center text-sm text-gray-600">
+                      {testimonialsData[currentIndex].destination && (
+                        <span className="mr-2">{testimonialsData[currentIndex].destination}</span>
+                      )}
+                      {testimonialsData[currentIndex].destination && testimonialsData[currentIndex].date && <span>•</span>}
+                      {testimonialsData[currentIndex].date && (
+                        <span className="ml-2">{testimonialsData[currentIndex].date}</span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
               
               <div className="mb-3">
                 <div className="flex mb-1">
                   {[...Array(5)].map((_, i) => (
-                    <svg
+                    <Star
                       key={i}
-                      className={`w-5 h-5 ${i < testimonialsData[currentIndex].rating ? "text-yellow-400" : "text-gray-300"}`}
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                    </svg>
+                      className={`w-5 h-5 ${i < testimonialsData[currentIndex].rating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}`}
+                    />
                   ))}
                 </div>
               </div>
@@ -131,21 +213,27 @@ const Testimonials = () => {
               <p className="text-gray-700 italic">
                 "{testimonialsData[currentIndex].comment}"
               </p>
-            </Card>
-            
-            <div className="flex justify-center mt-4">
-              <button onClick={prevTestimonial} className="mx-1 p-2 rounded-full bg-white shadow hover:bg-gray-100">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <button onClick={nextTestimonial} className="mx-1 p-2 rounded-full bg-white shadow hover:bg-gray-100">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
             </div>
+          </Card>
+          
+          <div className="flex justify-center mt-4">
+            <button onClick={prevTestimonial} className="mx-1 p-2 rounded-full bg-white shadow hover:bg-gray-100">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button onClick={nextTestimonial} className="mx-1 p-2 rounded-full bg-white shadow hover:bg-gray-100">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
           </div>
+        </div>
+
+        <div className="mt-10 text-center">
+          <p className="text-lg font-semibold text-zonekart-blue">
+            1ST FLOOR, NCS MULTIPLEX, RTC Complex Area, Balaji Nagar, Vizianagaram, Andhra Pradesh 535003, India
+          </p>
         </div>
       </div>
     </section>

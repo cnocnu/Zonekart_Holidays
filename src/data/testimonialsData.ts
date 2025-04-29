@@ -7,26 +7,34 @@ export type TestimonialType = {
   date: string;
   comment: string;
   rating: number;
+  reviewCount?: number;
+  photoCount?: number;
+  isNew?: boolean;
 };
 
 export const testimonialsData: TestimonialType[] = [
   {
     id: 1,
-    name: "Priya Sharma",
-    image: "https://randomuser.me/api/portraits/women/44.jpg",
-    destination: "Bali, Indonesia",
-    date: "March 2025",
-    comment: "The trip to Bali was absolutely amazing! Zonekart took care of everything and their recommendations were spot on. The resort was beautiful and the activities were well-planned. Can't wait for our next trip!",
-    rating: 5
+    name: "Srinivas Rao",
+    image: "public/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png",
+    destination: "Bali Trip",
+    date: "",
+    comment: "I really like the way the team organised the things and I highly recommend bali trip with zonekart..",
+    rating: 5,
+    reviewCount: 3,
+    photoCount: 7
   },
   {
     id: 2,
-    name: "Raj Malhotra",
+    name: "Sudhir Suz",
     image: "https://randomuser.me/api/portraits/men/32.jpg",
-    destination: "Singapore",
-    date: "February 2025",
-    comment: "Our Singapore family trip was perfectly organized by Zonekart. They accommodated all our requests and the hotel location was perfect for exploring the city. The kids loved Universal Studios!",
-    rating: 5
+    destination: "",
+    date: "3 weeks ago",
+    comment: "Our experience with this tour and travel service was nothing short of amazing. Right from the start, everything was planned to near perfection. The itinerary was thoughtfully structured, with solid timings that allowed us to reach every...",
+    rating: 5,
+    reviewCount: 5,
+    photoCount: 1,
+    isNew: true
   },
   {
     id: 3,
@@ -56,3 +64,4 @@ export const testimonialsData: TestimonialType[] = [
     rating: 5
   }
 ];
+
