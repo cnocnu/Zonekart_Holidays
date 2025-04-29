@@ -24,16 +24,21 @@ export type FormattedReview = {
 };
 
 export const getGoogleReviews = async (): Promise<GoogleReview[]> => {
-  const { data, error } = await supabase
-    .from('google_reviews')
-    .select('*');
-  
-  if (error) {
-    console.error('Error fetching Google reviews:', error);
-    throw error;
+  try {
+    const { data, error } = await supabase
+      .from('google_reviews')
+      .select('*');
+    
+    if (error) {
+      console.error('Error fetching Google reviews:', error);
+      throw error;
+    }
+    
+    return data || [];
+  } catch (error) {
+    console.error('Failed to fetch reviews:', error);
+    return [];
   }
-  
-  return data || [];
 };
 
 // Helper function to convert review count and photo count strings to numbers
@@ -45,6 +50,10 @@ export const parseCount = (count: string | null): number => {
 
 // Format Google reviews for display
 export const formatGoogleReviews = (reviews: GoogleReview[]): FormattedReview[] => {
+  if (!reviews || reviews.length === 0) {
+    return [];
+  }
+  
   return reviews.map((review, index) => ({
     id: index + 1,
     name: review["Reviewer Name"] || "Anonymous",

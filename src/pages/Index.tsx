@@ -18,10 +18,13 @@ const Index = () => {
     queryFn: getTourPackages,
   });
 
-  // Pre-fetch Google reviews
+  // Pre-fetch Google reviews with better error handling
   useQuery({
     queryKey: ['googleReviews'],
     queryFn: getGoogleReviews,
+    retry: 3,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    onError: (err) => console.error('Error pre-fetching reviews:', err)
   });
 
   return (

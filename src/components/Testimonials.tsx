@@ -8,14 +8,20 @@ import MobileCarousel from './reviews/MobileCarousel';
 import ReviewHeader from './reviews/ReviewHeader';
 
 const Testimonials = () => {
-  // Fetch reviews from Supabase
+  // Fetch reviews from Supabase with better error handling
   const { data: reviews = [], isLoading, error } = useQuery({
     queryKey: ['googleReviews'],
-    queryFn: getGoogleReviews
+    queryFn: getGoogleReviews,
+    retry: 3,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    onError: (err) => console.error('Error in testimonials query:', err)
   });
+  
+  console.log('Fetched reviews:', reviews); // Debug log
   
   // Map Supabase reviews to the format expected by the component
   const formattedReviews = formatGoogleReviews(reviews);
+  console.log('Formatted reviews:', formattedReviews); // Debug log
   
   if (isLoading) {
     return (
@@ -40,7 +46,7 @@ const Testimonials = () => {
             ))}
           </div>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto mt-4">
-            {error ? "Failed to load reviews. Please try again later." : "No reviews available at the moment."}
+            {error ? `Failed to load reviews: ${error instanceof Error ? error.message : 'Please try again later'}` : "No reviews available at the moment."}
           </p>
         </div>
       </section>
