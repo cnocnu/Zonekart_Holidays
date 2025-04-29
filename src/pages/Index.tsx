@@ -2,6 +2,7 @@
 import React from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
+import AboutUs from '@/components/AboutUs';
 import FeaturedPackages from '@/components/FeaturedPackages';
 import Testimonials from '@/components/Testimonials';
 import InquiryForm from '@/components/InquiryForm';
@@ -12,6 +13,7 @@ const Index = () => {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       <Hero />
+      <AboutUs />
       <FeaturedPackages />
       <Testimonials />
       <InquiryForm />

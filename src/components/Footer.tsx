@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { MapPin, Phone, Mail } from 'lucide-react';
 
 const Footer = () => {
   return (
@@ -16,6 +17,20 @@ const Footer = () => {
             <p className="text-gray-300 mb-4">
               Curating unforgettable travel experiences across Asia and beyond. Your journey begins with us.
             </p>
+            <div className="space-y-2 mb-4">
+              <div className="flex items-start">
+                <MapPin className="h-5 w-5 mr-2 text-zonekart-orange mt-0.5" />
+                <span className="text-gray-300">Vizianagaram, Andhra Pradesh, near Visakhapatnam</span>
+              </div>
+              <div className="flex items-start">
+                <Phone className="h-5 w-5 mr-2 text-zonekart-orange mt-0.5" />
+                <span className="text-gray-300">+91 94935 12158</span>
+              </div>
+              <div className="flex items-start">
+                <Mail className="h-5 w-5 mr-2 text-zonekart-orange mt-0.5" />
+                <span className="text-gray-300">info@zonekartholidays.com</span>
+              </div>
+            </div>
             <div className="flex space-x-4">
               <a href="#" className="text-gray-300 hover:text-white">
                 <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
@@ -54,6 +69,7 @@ const Footer = () => {
               <li><a href="#" className="text-gray-300 hover:text-white">Thailand</a></li>
               <li><a href="#" className="text-gray-300 hover:text-white">Vietnam</a></li>
               <li><a href="#" className="text-gray-300 hover:text-white">Armenia</a></li>
+              <li><a href="#" className="text-gray-300 hover:text-white">Araku Valley, India</a></li>
             </ul>
           </div>
           

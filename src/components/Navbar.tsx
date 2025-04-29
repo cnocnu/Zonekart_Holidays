@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { MapPin, Calendar, Search } from "lucide-react";
+import { MapPin, Calendar, Search, Phone } from "lucide-react";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -21,14 +21,18 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
             <a href="#" className="text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium">Home</a>
+            <a href="#about" className="text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium">About</a>
             <a href="#packages" className="text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium">Packages</a>
-            <a href="#destinations" className="text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium">Destinations</a>
             <a href="#testimonials" className="text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium">Testimonials</a>
             <a href="#contact" className="text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium">Contact</a>
           </nav>
           
           {/* Call to action */}
-          <div className="hidden md:flex">
+          <div className="hidden md:flex items-center space-x-4">
+            <a href="tel:+919493512158" className="flex items-center text-zonekart-blue hover:text-zonekart-orange transition-colors">
+              <Phone className="mr-1 h-4 w-4" />
+              <span>+91 94935 12158</span>
+            </a>
             <Button className="bg-zonekart-orange hover:bg-zonekart-orange/90 text-white">
               <MapPin className="mr-2 h-4 w-4" /> Plan Your Trip
             </Button>
@@ -58,10 +62,14 @@ const Navbar = () => {
         <div className="md:hidden">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white">
             <a href="#" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">Home</a>
+            <a href="#about" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">About</a>
             <a href="#packages" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">Packages</a>
-            <a href="#destinations" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">Destinations</a>
             <a href="#testimonials" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">Testimonials</a>
             <a href="#contact" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">Contact</a>
+            <a href="tel:+919493512158" className="flex items-center px-3 py-2 rounded-md text-base font-medium text-zonekart-blue">
+              <Phone className="mr-2 h-4 w-4" />
+              <span>+91 94935 12158</span>
+            </a>
             <Button className="w-full mt-3 bg-zonekart-orange hover:bg-zonekart-orange/90 text-white">
               <MapPin className="mr-2 h-4 w-4" /> Plan Your Trip
             </Button>

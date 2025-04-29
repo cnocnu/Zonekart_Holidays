@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 
@@ -32,6 +31,12 @@ const slides = [
     title: "Experience Thailand",
     subtitle: "Tropical beaches, exotic cuisine, and ornate temples",
     destination: "Thailand"
+  },
+  {
+    image: "https://images.unsplash.com/photo-1506461883276-594a12b11cf3",
+    title: "Explore Araku Valley",
+    subtitle: "Breathtaking landscapes and tribal culture near Vizag",
+    destination: "Araku Valley, Andhra Pradesh"
   }
 ];
 
