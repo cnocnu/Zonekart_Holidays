@@ -60,9 +60,9 @@ export const getGoogleReviews = async (): Promise<GoogleReview[]> => {
       throw error;
     }
     
-    console.log(`Successfully fetched ${data?.length || 0} reviews`);
+    console.log('Successfully fetched reviews:', data);
     
-    // If no data is returned from Supabase, use sample reviews
+    // If no data is returned from Supabase or empty array, use sample reviews
     if (!data || data.length === 0) {
       console.log('No reviews found in database, using sample reviews instead');
       return sampleReviews;
@@ -91,7 +91,7 @@ export const formatGoogleReviews = (reviews: GoogleReview[]): FormattedReview[] 
     return [];
   }
   
-  console.log(`Formatting ${reviews.length} reviews for display`);
+  console.log('Formatting reviews for display:', reviews);
   
   return reviews.map((review, index) => ({
     id: index + 1,
