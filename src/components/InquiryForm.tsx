@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -78,8 +79,8 @@ const InquiryForm = () => {
                 </div>
                 <div>
                   <h4 className="font-medium text-gray-800">Email</h4>
-                  <p className="text-gray-600">info@zonekart.com</p>
-                  <p className="text-gray-600">support@zonekart.com</p>
+                  <p className="text-gray-600">info@zonekartholidays.com</p>
+                  <p className="text-gray-600">support@zonekartholidays.com</p>
                 </div>
               </div>
               
