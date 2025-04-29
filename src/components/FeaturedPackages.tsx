@@ -1,16 +1,37 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import PackageCard from './PackageCard';
-import { packagesData, PackageType } from '@/data/packagesData';
+import { PackageType } from '@/data/packagesData';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getTourPackages, TourPackageFromDB } from '@/services/tourPackageService';
+import { toast } from 'sonner';
 
 const FeaturedPackages = () => {
   const [activeDestination, setActiveDestination] = useState<string>("all");
+  const [packages, setPackages] = useState<TourPackageFromDB[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  
+  useEffect(() => {
+    const fetchPackages = async () => {
+      try {
+        setLoading(true);
+        const data = await getTourPackages();
+        setPackages(data);
+      } catch (error) {
+        console.error("Error fetching packages:", error);
+        toast.error("Failed to load tour packages");
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchPackages();
+  }, []);
   
   const filteredPackages = activeDestination === "all" 
-    ? packagesData 
-    : packagesData.filter(pkg => pkg.destination.toLowerCase().includes(activeDestination.toLowerCase()));
+    ? packages 
+    : packages.filter(pkg => pkg.destination.toLowerCase().includes(activeDestination.toLowerCase()));
   
   const destinations = [
     { value: "all", label: "All Destinations" },
@@ -38,32 +59,46 @@ const FeaturedPackages = () => {
           </p>
         </div>
         
-        <Tabs defaultValue="all" className="w-full mb-8">
-          <div className="flex justify-center overflow-x-auto pb-2">
-            <TabsList className="h-10 bg-zonekart-light-gray">
-              {destinations.map(destination => (
-                <TabsTrigger
-                  key={destination.value}
-                  value={destination.value}
-                  onClick={() => setActiveDestination(destination.value)}
-                  className="px-4 py-2 data-[state=active]:bg-white whitespace-nowrap"
-                >
-                  {destination.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+        {loading ? (
+          <div className="text-center py-12">
+            <p>Loading packages...</p>
           </div>
-          
-          {destinations.map(destination => (
-            <TabsContent key={destination.value} value={destination.value} className="mt-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {(destination.value === "all" ? packagesData : filteredPackages).map((packageItem) => (
-                  <PackageCard key={packageItem.id} packageData={packageItem} />
-                ))}
+        ) : (
+          <>
+            <Tabs defaultValue="all" className="w-full mb-8">
+              <div className="flex justify-center overflow-x-auto pb-2">
+                <TabsList className="h-10 bg-zonekart-light-gray">
+                  {destinations.map(destination => (
+                    <TabsTrigger
+                      key={destination.value}
+                      value={destination.value}
+                      onClick={() => setActiveDestination(destination.value)}
+                      className="px-4 py-2 data-[state=active]:bg-white whitespace-nowrap"
+                    >
+                      {destination.label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
               </div>
-            </TabsContent>
-          ))}
-        </Tabs>
+              
+              {destinations.map(destination => (
+                <TabsContent key={destination.value} value={destination.value} className="mt-6">
+                  {filteredPackages.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                      {filteredPackages.map((packageItem) => (
+                        <PackageCard key={packageItem.id} packageData={packageItem} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <p>No packages found for this destination.</p>
+                    </div>
+                  )}
+                </TabsContent>
+              ))}
+            </Tabs>
+          </>
+        )}
         
         <div className="text-center mt-8">
           <p className="text-gray-600 mb-4">Looking for a custom package or have special requirements?</p>

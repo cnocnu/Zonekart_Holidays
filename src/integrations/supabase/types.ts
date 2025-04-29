@@ -9,7 +9,72 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      customer_reviews: {
+        Row: {
+          customer_name: string | null
+          id: number
+          rating: number | null
+          review_date: string | null
+          review_text: string | null
+        }
+        Insert: {
+          customer_name?: string | null
+          id?: number
+          rating?: number | null
+          review_date?: string | null
+          review_text?: string | null
+        }
+        Update: {
+          customer_name?: string | null
+          id?: number
+          rating?: number | null
+          review_date?: string | null
+          review_text?: string | null
+        }
+        Relationships: []
+      }
+      tour_packages: {
+        Row: {
+          created_at: string
+          description: string | null
+          destination: string
+          duration_nights: string
+          id: number
+          image: string
+          min_pax: number
+          package_name: string
+          price_in_inr: number
+          travel_dates: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          destination: string
+          duration_nights: string
+          id?: number
+          image: string
+          min_pax: number
+          package_name: string
+          price_in_inr: number
+          travel_dates: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          destination?: string
+          duration_nights?: string
+          id?: number
+          image?: string
+          min_pax?: number
+          package_name?: string
+          price_in_inr?: number
+          travel_dates?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

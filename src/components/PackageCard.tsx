@@ -4,9 +4,10 @@ import { PackageType } from '@/data/packagesData';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Calendar, MapPin, Users } from 'lucide-react';
+import { TourPackageFromDB } from '@/services/tourPackageService';
 
 interface PackageCardProps {
-  packageData: PackageType;
+  packageData: TourPackageFromDB;
 }
 
 const PackageCard: React.FC<PackageCardProps> = ({ packageData }) => {
