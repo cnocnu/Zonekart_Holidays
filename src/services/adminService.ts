@@ -38,11 +38,20 @@ export const getInquiryById = async (id: string) => {
 };
 
 export const closeInquiry = async (id: string) => {
+  // Log the action to help with debugging
+  console.log(`Attempting to close inquiry with ID: ${id}`);
+  
   const { data, error } = await supabase
     .from('inquiries')
     .update({ status: 'closed' })
-    .eq('id', id);
+    .eq('id', id)
+    .select(); // Add .select() to return the updated record
   
-  if (error) throw error;
+  if (error) {
+    console.error('Error closing inquiry:', error);
+    throw error;
+  }
+  
+  console.log('Inquiry closed successfully:', data);
   return data;
 };

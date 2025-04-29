@@ -49,9 +49,11 @@ const AdminDashboard = () => {
   }, [navigate]);
   
   const fetchInquiries = async () => {
+    console.log('Fetching active inquiries');
     setIsLoading(true);
     try {
       const inquiriesData = await getActiveInquiries();
+      console.log('Fetched inquiries:', inquiriesData);
       setInquiries(inquiriesData);
     } catch (error) {
       console.error('Error fetching inquiries:', error);
@@ -67,16 +69,20 @@ const AdminDashboard = () => {
   
   const handleCloseInquiry = async (id: string) => {
     try {
+      console.log(`Closing inquiry with ID: ${id}`);
       await closeInquiry(id);
       
       // Update local state to reflect the change
       setInquiries(inquiries.filter((inq) => inq.id !== id));
+      toast.success('Inquiry marked as closed');
       
       if (selectedInquiry?.id === id) {
         setSelectedInquiry(null);
       }
       
-      toast.success('Inquiry marked as closed');
+      // Refresh the inquiries list to ensure we have the latest data
+      fetchInquiries();
+      
     } catch (error) {
       console.error('Error closing inquiry:', error);
       toast.error('Failed to update inquiry status');

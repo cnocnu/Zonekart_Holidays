@@ -42,30 +42,6 @@ export type Database = {
         }
         Relationships: []
       }
-      reviews: {
-        Row: {
-          "Photo Count": number | null
-          "Review Count": number | null
-          "Review Summary": string | null
-          "Reviewer Name": string | null
-          "Time Posted": string | null
-        }
-        Insert: {
-          "Photo Count"?: number | null
-          "Review Count"?: number | null
-          "Review Summary"?: string | null
-          "Reviewer Name"?: string | null
-          "Time Posted"?: string | null
-        }
-        Update: {
-          "Photo Count"?: number | null
-          "Review Count"?: number | null
-          "Review Summary"?: string | null
-          "Reviewer Name"?: string | null
-          "Time Posted"?: string | null
-        }
-        Relationships: []
-      }
       tour_packages: {
         Row: {
           created_at: string
