@@ -23,31 +23,6 @@ export type FormattedReview = {
   isNew?: boolean;
 };
 
-// Sample data to use when no reviews are available
-const sampleReviews: GoogleReview[] = [
-  {
-    "Reviewer Name": "Arjun Sharma",
-    "Review Summary": "Amazing experience with ZoneKart Travels! The trip to Vizag was perfectly organized and our guide was exceptional. Will definitely book with them again.",
-    "Review Count": "12",
-    "Photo Count": "5",
-    "Time Posted": "2 weeks ago"
-  },
-  {
-    "Reviewer Name": "Priya Patel",
-    "Review Summary": "Wonderful tour package to Araku Valley. Everything from accommodation to transportation was first class. Highly recommend their services!",
-    "Review Count": "8",
-    "Photo Count": "3",
-    "Time Posted": "1 month ago"
-  },
-  {
-    "Reviewer Name": "Ravi Kumar",
-    "Review Summary": "Great customer service and attention to detail. Our family trip was hassle-free thanks to ZoneKart Travels.",
-    "Review Count": "5",
-    "Photo Count": "2",
-    "Time Posted": "3 weeks ago"
-  }
-];
-
 export const getGoogleReviews = async (): Promise<GoogleReview[]> => {
   try {
     console.log('Fetching Google reviews from Supabase...');
@@ -62,18 +37,12 @@ export const getGoogleReviews = async (): Promise<GoogleReview[]> => {
     
     console.log('Successfully fetched reviews:', data);
     
-    // If no data is returned from Supabase or empty array, use sample reviews
-    if (!data || data.length === 0) {
-      console.log('No reviews found in database, using sample reviews instead');
-      return sampleReviews;
-    }
-    
-    return data;
+    // Return the data from Supabase without falling back to sample reviews
+    return data || [];
   } catch (error) {
     console.error('Failed to fetch reviews:', error);
-    // Return sample reviews on error
-    console.log('Returning sample reviews due to error');
-    return sampleReviews;
+    // Return empty array instead of sample reviews on error
+    return [];
   }
 };
 

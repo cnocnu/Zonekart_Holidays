@@ -21,7 +21,7 @@ const Testimonials = () => {
         console.error('Error in testimonials query:', err);
         toast({
           title: "Error loading reviews",
-          description: "We're having trouble loading reviews. Sample reviews will be displayed instead.",
+          description: "We're having trouble loading reviews from our database.",
           variant: "destructive"
         });
       }
@@ -54,7 +54,7 @@ const Testimonials = () => {
         
         {formattedReviews.length === 0 ? (
           <div className="text-center py-8">
-            <p className="text-lg text-gray-600">No reviews available at the moment.</p>
+            <p className="text-lg text-gray-600">No reviews available in our database. Please add some reviews in Supabase.</p>
           </div>
         ) : (
           <>
