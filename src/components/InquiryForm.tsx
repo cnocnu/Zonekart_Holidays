@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -114,6 +113,12 @@ const InquiryForm = () => {
                   <span className="text-gray-600">Sunday:</span>
                   <span className="font-medium">Closed</span>
                 </div>
+              </div>
+            </div>
+            
+            <div className="mt-8 text-center">
+              <div className="bg-zonekart-orange hover:bg-zonekart-orange/90 text-white font-medium py-3 px-6 rounded-md inline-block">
+                Contact Us: 099668 65599
               </div>
             </div>
           </div>
