@@ -24,6 +24,9 @@ const Index = () => {
     queryFn: getGoogleReviews,
     retry: 3,
     staleTime: 5 * 60 * 1000, // 5 minutes
+    meta: {
+      onError: (err) => console.error('Error pre-fetching reviews:', err)
+    }
   });
 
   return (
