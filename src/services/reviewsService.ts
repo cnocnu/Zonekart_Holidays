@@ -25,6 +25,7 @@ export type FormattedReview = {
 
 export const getGoogleReviews = async (): Promise<GoogleReview[]> => {
   try {
+    console.log('Fetching Google reviews from Supabase...');
     const { data, error } = await supabase
       .from('google_reviews')
       .select('*');
@@ -34,6 +35,7 @@ export const getGoogleReviews = async (): Promise<GoogleReview[]> => {
       throw error;
     }
     
+    console.log(`Successfully fetched ${data?.length || 0} reviews`);
     return data || [];
   } catch (error) {
     console.error('Failed to fetch reviews:', error);
@@ -51,8 +53,11 @@ export const parseCount = (count: string | null): number => {
 // Format Google reviews for display
 export const formatGoogleReviews = (reviews: GoogleReview[]): FormattedReview[] => {
   if (!reviews || reviews.length === 0) {
+    console.log('No reviews to format');
     return [];
   }
+  
+  console.log(`Formatting ${reviews.length} reviews for display`);
   
   return reviews.map((review, index) => ({
     id: index + 1,

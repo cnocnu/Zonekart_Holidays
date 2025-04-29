@@ -14,7 +14,6 @@ const Testimonials = () => {
     queryFn: getGoogleReviews,
     retry: 3,
     staleTime: 5 * 60 * 1000, // 5 minutes
-    onError: (err) => console.error('Error in testimonials query:', err)
   });
   
   console.log('Fetched reviews:', reviews); // Debug log
