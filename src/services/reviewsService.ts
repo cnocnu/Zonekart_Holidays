@@ -65,7 +65,7 @@ export const formatGoogleReviews = (reviews: GoogleReview[]): FormattedReview[] 
   return reviews.map((review, index) => ({
     id: index + 1,
     name: review["Reviewer Name"] || "Anonymous",
-    image: `https://randomuser.me/api/portraits/${Math.random() > 0.5 ? 'men' : 'women'}/${Math.floor(Math.random() * 100)}.jpg`,
+    image: `https://randomuser.me/api/portraits//${Math.random() > 0.5 ? 'men' : 'women'}/${Math.floor(Math.random() * 100)}.jpg`,
     destination: "",
     date: review["Time Posted"] || "",
     comment: review["Review Summary"] || "",
