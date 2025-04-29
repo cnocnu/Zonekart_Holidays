@@ -9,6 +9,11 @@ const Footer = () => {
           <div>
             <div className="mb-4">
               <a href="#" className="flex items-center">
+                <img 
+                  src="/lovable-uploads/243208b5-9e0c-4eed-b874-d03fed7696f2.png" 
+                  alt="Zonekart Holidays Logo" 
+                  className="h-10 w-10 mr-2"
+                />
                 <span className="text-2xl font-bold text-white">Zone<span className="text-zonekart-orange">kart</span></span>
                 <span className="ml-2 text-sm text-gray-300 font-medium">Holidays</span>
               </a>

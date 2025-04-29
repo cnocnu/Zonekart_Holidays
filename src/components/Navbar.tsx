@@ -13,6 +13,11 @@ const Navbar = () => {
           {/* Logo */}
           <div className="flex items-center">
             <a href="#" className="flex items-center">
+              <img 
+                src="/lovable-uploads/243208b5-9e0c-4eed-b874-d03fed7696f2.png" 
+                alt="Zonekart Holidays Logo" 
+                className="h-10 w-10 mr-2"
+              />
               <span className="text-2xl font-bold text-zonekart-blue">Zone<span className="text-zonekart-orange">kart</span></span>
               <span className="ml-2 text-sm text-zonekart-dark-gray font-medium">Holidays</span>
             </a>
@@ -29,9 +34,9 @@ const Navbar = () => {
           
           {/* Call to action */}
           <div className="hidden md:flex items-center space-x-4">
-            <a href="tel:+919493512158" className="flex items-center text-zonekart-blue hover:text-zonekart-orange transition-colors">
+            <a href="tel:09966865599" className="flex items-center text-zonekart-blue hover:text-zonekart-orange transition-colors">
               <Phone className="mr-1 h-4 w-4" />
-              <span>+91 94935 12158</span>
+              <span>099668 65599</span>
             </a>
             <Button className="bg-zonekart-orange hover:bg-zonekart-orange/90 text-white">
               <MapPin className="mr-2 h-4 w-4" /> Plan Your Trip
@@ -66,9 +71,9 @@ const Navbar = () => {
             <a href="#packages" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">Packages</a>
             <a href="#testimonials" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">Testimonials</a>
             <a href="#contact" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">Contact</a>
-            <a href="tel:+919493512158" className="flex items-center px-3 py-2 rounded-md text-base font-medium text-zonekart-blue">
+            <a href="tel:09966865599" className="flex items-center px-3 py-2 rounded-md text-base font-medium text-zonekart-blue">
               <Phone className="mr-2 h-4 w-4" />
-              <span>+91 94935 12158</span>
+              <span>099668 65599</span>
             </a>
             <Button className="w-full mt-3 bg-zonekart-orange hover:bg-zonekart-orange/90 text-white">
               <MapPin className="mr-2 h-4 w-4" /> Plan Your Trip
