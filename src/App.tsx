@@ -9,6 +9,7 @@ import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminCountryPackages from "./pages/AdminCountryPackages";
+import AdminCustomerImages from "./pages/AdminCustomerImages";
 import CountryPackages from "./pages/CountryPackages";
 import CountryPackageDetail from "./pages/CountryPackageDetail";
 
@@ -25,6 +26,7 @@ const App = () => (
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/country-packages" element={<AdminCountryPackages />} />
+          <Route path="/admin/customer-images" element={<AdminCustomerImages />} />
           <Route path="/countries" element={<CountryPackages />} />
           <Route path="/countries/:id" element={<CountryPackageDetail />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

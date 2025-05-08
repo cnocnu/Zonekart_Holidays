@@ -3,27 +3,22 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import { X, Plus, Upload } from 'lucide-react';
-import { createCountryPackage } from '@/services/countryPackageService';
+import { toast } from 'sonner';
+import { Plus, Trash, Upload } from 'lucide-react';
 
-// Validation schema
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { createCountryPackage, CreateCountryPackageDto } from '@/services/countryPackageService';
+
+// Define the form schema with Zod
 const formSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
+  name: z.string().min(2, 'Country name must be at least 2 characters'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
-  price: z.coerce.number().positive('Price must be a positive number'),
-  inclusions: z.array(z.string()).min(1, 'Add at least one inclusion'),
-  imageFile: z.instanceof(File, { message: 'An image file is required' }),
+  inclusions: z.array(z.string().min(1, 'Inclusion cannot be empty')),
+  price: z.number().positive('Price must be greater than 0'),
+  imageFile: z.instanceof(File, { message: 'Image is required' }),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -32,59 +27,49 @@ interface CountryPackageFormProps {
   onSuccess: () => void;
 }
 
-const CountryPackageForm = ({ onSuccess }: CountryPackageFormProps) => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
+const CountryPackageForm: React.FC<CountryPackageFormProps> = ({ onSuccess }) => {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [newInclusion, setNewInclusion] = useState('');
-  
+  const [isLoading, setIsLoading] = useState(false);
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
       description: '',
+      inclusions: [''],
       price: 0,
-      inclusions: [],
-      imageFile: undefined,
     },
   });
-  
-  const inclusions = form.watch('inclusions') || [];
-  
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    
-    if (!file.type.includes('image/')) {
-      form.setError('imageFile', { message: 'Please select an image file' });
-      return;
+    if (file) {
+      // Set the file in the form
+      form.setValue('imageFile', file);
+      
+      // Create preview URL
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
     }
+  };
+
+  const onSubmit = async (values: FormValues) => {
+    setIsLoading(true);
     
-    form.setValue('imageFile', file);
-    
-    // Create preview
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-  };
-  
-  const addInclusion = () => {
-    if (!newInclusion.trim()) return;
-    form.setValue('inclusions', [...inclusions, newInclusion.trim()]);
-    setNewInclusion('');
-  };
-  
-  const removeInclusion = (index: number) => {
-    const updated = [...inclusions];
-    updated.splice(index, 1);
-    form.setValue('inclusions', updated);
-  };
-  
-  const onSubmit = async (data: FormValues) => {
-    setIsSubmitting(true);
     try {
-      await createCountryPackage(data);
+      const formData: CreateCountryPackageDto = {
+        name: values.name,
+        description: values.description,
+        inclusions: values.inclusions,
+        price: values.price,
+        imageFile: values.imageFile,
+      };
+      
+      await createCountryPackage(formData);
+      toast.success('Package created successfully');
       
       // Reset form
       form.reset();
@@ -93,67 +78,31 @@ const CountryPackageForm = ({ onSuccess }: CountryPackageFormProps) => {
       // Notify parent component
       onSuccess();
     } catch (error) {
-      console.error('Error creating package:', error);
-      if (error instanceof Error) {
-        form.setError('root', { message: error.message });
-      }
+      console.error('Error:', error);
+      toast.error(`Failed to create package: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
-      setIsSubmitting(false);
+      setIsLoading(false);
     }
+  };
+
+  // Add a new inclusion field
+  const addInclusion = () => {
+    const inclusions = form.getValues('inclusions');
+    form.setValue('inclusions', [...inclusions, '']);
+  };
+
+  // Remove an inclusion field
+  const removeInclusion = (index: number) => {
+    const inclusions = form.getValues('inclusions');
+    if (inclusions.length <= 1) return;
+    
+    const newInclusions = inclusions.filter((_, i) => i !== index);
+    form.setValue('inclusions', newInclusions);
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        {/* Image Upload */}
-        <div className="space-y-2">
-          <FormLabel>Package Image</FormLabel>
-          <div className="border-2 border-dashed border-gray-300 rounded-md p-4 text-center">
-            {imagePreview ? (
-              <div className="relative">
-                <img 
-                  src={imagePreview} 
-                  alt="Preview" 
-                  className="mx-auto max-h-60 object-contain"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    form.setValue('imageFile', undefined as any);
-                    setImagePreview(null);
-                  }}
-                  className="mt-2"
-                >
-                  Change Image
-                </Button>
-              </div>
-            ) : (
-              <div>
-                <Upload className="mx-auto h-12 w-12 text-gray-400" />
-                <div className="mt-2">
-                  <label htmlFor="image-upload" className="cursor-pointer text-zonekart-blue hover:text-zonekart-dark-blue">
-                    <span>Upload an image</span>
-                    <input
-                      id="image-upload"
-                      name="imageFile"
-                      type="file"
-                      accept="image/*"
-                      className="sr-only"
-                      onChange={handleImageChange}
-                    />
-                  </label>
-                  <p className="text-xs text-gray-500 mt-1">PNG, JPG, GIF up to 5MB</p>
-                </div>
-              </div>
-            )}
-            {form.formState.errors.imageFile && (
-              <p className="text-red-500 text-sm mt-1">{form.formState.errors.imageFile.message}</p>
-            )}
-          </div>
-        </div>
-        
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         {/* Country Name */}
         <FormField
           control={form.control}
@@ -162,14 +111,14 @@ const CountryPackageForm = ({ onSuccess }: CountryPackageFormProps) => {
             <FormItem>
               <FormLabel>Country Name</FormLabel>
               <FormControl>
-                <Input {...field} placeholder="e.g. Bali" />
+                <Input {...field} placeholder="e.g., Thailand" />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        
-        {/* Package Description */}
+
+        {/* Description */}
         <FormField
           control={form.control}
           name="description"
@@ -179,97 +128,140 @@ const CountryPackageForm = ({ onSuccess }: CountryPackageFormProps) => {
               <FormControl>
                 <Textarea 
                   {...field} 
-                  placeholder="Enter package details..." 
-                  rows={4} 
+                  placeholder="Enter a detailed description of the package..." 
+                  className="min-h-[100px]"
                 />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        
+
+        {/* Inclusions */}
+        <div>
+          <div className="flex justify-between items-center mb-2">
+            <FormLabel className="text-md">Inclusions</FormLabel>
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="sm"
+              onClick={addInclusion}
+              className="h-8 px-2 text-xs"
+            >
+              <Plus className="h-3.5 w-3.5 mr-1" /> Add
+            </Button>
+          </div>
+          
+          {form.watch('inclusions').map((_, index) => (
+            <FormField
+              key={index}
+              control={form.control}
+              name={`inclusions.${index}`}
+              render={({ field }) => (
+                <FormItem className="mb-2">
+                  <div className="flex items-center space-x-2">
+                    <FormControl>
+                      <Input {...field} placeholder="e.g., Airport transfer" />
+                    </FormControl>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeInclusion(index)}
+                      disabled={form.watch('inclusions').length <= 1}
+                      className="h-8 w-8 p-0 text-red-500"
+                    >
+                      <Trash className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ))}
+        </div>
+
         {/* Price */}
         <FormField
           control={form.control}
           name="price"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Price (in INR)</FormLabel>
+              <FormLabel>Price (USD)</FormLabel>
               <FormControl>
                 <Input 
-                  {...field} 
                   type="number" 
-                  min={0} 
-                  step={1000}
-                  placeholder="e.g. 45000" 
+                  min="0" 
+                  step="1"
+                  {...field} 
+                  onChange={e => field.onChange(parseFloat(e.target.value) || 0)}
+                  value={field.value}
                 />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        
-        {/* Inclusions */}
-        <div className="space-y-2">
-          <FormLabel>Package Inclusions</FormLabel>
-          <div className="flex space-x-2">
-            <Input
-              value={newInclusion}
-              onChange={(e) => setNewInclusion(e.target.value)}
-              placeholder="e.g. Airport transfers"
-              className="flex-grow"
-              onKeyPress={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  addInclusion();
-                }
-              }}
-            />
-            <Button 
-              type="button"
-              onClick={addInclusion}
-              variant="secondary"
-            >
-              <Plus size={16} className="mr-1" /> Add
-            </Button>
-          </div>
-          
-          <div className="mt-3">
-            {inclusions.length > 0 ? (
-              <div className="space-y-2">
-                {inclusions.map((item, index) => (
-                  <div key={index} className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded-md">
-                    <span>{item}</span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => removeInclusion(index)}
-                      className="h-auto p-1 text-gray-500 hover:text-red-500"
-                    >
-                      <X size={16} />
-                    </Button>
+
+        {/* Image Upload */}
+        <FormItem>
+          <FormLabel>Country Image</FormLabel>
+          <FormControl>
+            <div className="flex flex-col items-center">
+              {imagePreview ? (
+                <div className="relative w-full h-48 mb-4">
+                  <img 
+                    src={imagePreview} 
+                    alt="Preview" 
+                    className="w-full h-full object-cover rounded-md"
+                  />
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    className="absolute top-2 right-2"
+                    onClick={() => {
+                      setImagePreview(null);
+                      form.setValue('imageFile', undefined as any);
+                    }}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              ) : (
+                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-md cursor-pointer bg-gray-50 hover:bg-gray-100">
+                  <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                    <Upload className="h-8 w-8 text-gray-400" />
+                    <p className="mt-2 text-sm text-gray-500">
+                      Click to upload or drag and drop
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      PNG, JPG, WebP (MAX. 5MB)
+                    </p>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-gray-500">No inclusions added yet</p>
-            )}
-          </div>
-          
-          {form.formState.errors.inclusions && (
-            <p className="text-sm text-red-500">{form.formState.errors.inclusions.message}</p>
+                  <Input 
+                    id="imageFile" 
+                    type="file" 
+                    accept="image/*" 
+                    className="hidden" 
+                    onChange={handleImageChange} 
+                  />
+                </label>
+              )}
+            </div>
+          </FormControl>
+          {form.formState.errors.imageFile && (
+            <FormMessage>{form.formState.errors.imageFile.message}</FormMessage>
           )}
-        </div>
-        
-        {form.formState.errors.root && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-            {form.formState.errors.root.message}
-          </div>
-        )}
-        
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? 'Creating Package...' : 'Create Package'}
+        </FormItem>
+
+        {/* Submit Button */}
+        <Button 
+          type="submit" 
+          className="w-full" 
+          disabled={isLoading}
+        >
+          {isLoading ? 'Creating...' : 'Create Package'}
         </Button>
       </form>
     </Form>
