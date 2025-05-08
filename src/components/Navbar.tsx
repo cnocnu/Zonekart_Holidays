@@ -1,7 +1,8 @@
 
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { MapPin, Calendar, Search, Phone } from "lucide-react";
+import { MapPin, Calendar, Search, Phone, LogIn } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -41,10 +42,20 @@ const Navbar = () => {
             <Button className="bg-zonekart-orange hover:bg-zonekart-orange/90 text-white">
               <MapPin className="mr-2 h-4 w-4" /> Plan Your Trip
             </Button>
+            <Link to="/admin/login">
+              <Button variant="outline" className="border-zonekart-blue text-zonekart-blue hover:bg-zonekart-blue/10">
+                <LogIn className="mr-2 h-4 w-4" /> Admin Login
+              </Button>
+            </Link>
           </div>
           
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="md:hidden flex items-center">
+            <Link to="/admin/login" className="mr-4">
+              <Button variant="outline" size="sm" className="border-zonekart-blue text-zonekart-blue hover:bg-zonekart-blue/10">
+                <LogIn className="mr-1 h-3 w-3" /> Admin
+              </Button>
+            </Link>
             <button
               type="button"
               className="inline-flex items-center justify-center p-2 rounded-md text-zonekart-dark-gray hover:text-zonekart-blue hover:bg-gray-100 focus:outline-none"
