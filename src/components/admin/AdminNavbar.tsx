@@ -1,54 +1,55 @@
 
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 const AdminNavbar = () => {
   const navigate = useNavigate();
-
+  
   const handleLogout = async () => {
     try {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
-      
+      await supabase.auth.signOut();
       toast.success('Logged out successfully');
       navigate('/admin/login');
     } catch (error) {
-      console.error('Error logging out:', error);
+      console.error('Logout error:', error);
       toast.error('Failed to log out');
     }
   };
-
+  
   return (
-    <div className="bg-white shadow-sm border-b sticky top-0 z-10">
-      <div className="container mx-auto px-4 py-3 flex justify-between items-center">
-        <div className="flex items-center space-x-3">
-          <img 
-            src="/logo.png" 
-            alt="Zonekart Holidays" 
-            className="h-10"
-            onError={(e) => {
-              e.currentTarget.src = '/placeholder.svg';
-            }}
-          />
-          <h1 className="text-xl font-heading font-semibold text-zonekart-dark-blue">
-            Admin Dashboard
-          </h1>
-        </div>
-        
-        <div className="flex items-center space-x-4">
-          <Button
-            variant="outline"
-            onClick={handleLogout}
-            className="border-zonekart-blue/20 text-zonekart-blue hover:bg-zonekart-blue/10"
-          >
-            Logout
-          </Button>
+    <header className="bg-white border-b border-gray-200 shadow-sm">
+      <div className="container mx-auto px-4">
+        <div className="flex items-center justify-between h-16">
+          <div className="flex items-center">
+            <Link to="/admin/dashboard" className="font-bold text-xl text-zonekart-dark-blue">
+              Zonekart Admin
+            </Link>
+            <nav className="ml-10 hidden md:flex space-x-4">
+              <Link to="/admin/dashboard" className="text-gray-600 hover:text-zonekart-blue px-3 py-2 rounded-md">
+                Dashboard
+              </Link>
+              <Link to="/admin/country-packages" className="text-gray-600 hover:text-zonekart-blue px-3 py-2 rounded-md">
+                Country Packages
+              </Link>
+              {/* Add other admin navigation links here */}
+            </nav>
+          </div>
+          <div className="flex items-center">
+            <Button
+              onClick={handleLogout}
+              variant="ghost"
+              className="text-gray-600 hover:text-red-500"
+            >
+              Logout
+            </Button>
+          </div>
         </div>
       </div>
-    </div>
+    </header>
   );
 };
 
