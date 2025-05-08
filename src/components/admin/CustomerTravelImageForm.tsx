@@ -57,6 +57,11 @@ const CustomerTravelImageForm: React.FC<CustomerTravelImageFormProps> = ({ onSuc
     setIsLoading(true);
     try {
       console.log('Submitting form data:', data);
+      // Make sure all required fields are present before submitting
+      if (!data.imageFile || !data.country || !data.numberOfPeople) {
+        throw new Error('Missing required fields');
+      }
+      
       await uploadCustomerTravelImage(data);
       toast.success('Travel image uploaded successfully');
       
@@ -107,7 +112,11 @@ const CustomerTravelImageForm: React.FC<CustomerTravelImageFormProps> = ({ onSuc
                     className="absolute top-2 right-2"
                     onClick={() => {
                       setImagePreview(null);
-                      form.setValue('imageFile', undefined as any);
+                      form.setValue('imageFile', undefined as unknown as File);
+                      form.setError('imageFile', { 
+                        type: 'manual', 
+                        message: 'Image file is required' 
+                      });
                     }}
                   >
                     Remove
