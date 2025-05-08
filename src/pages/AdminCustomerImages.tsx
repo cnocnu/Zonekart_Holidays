@@ -8,12 +8,15 @@ import { supabase } from '@/integrations/supabase/client';
 import AdminNavbar from '@/components/admin/AdminNavbar';
 import CustomerTravelImageForm from '@/components/admin/CustomerTravelImageForm';
 import CustomerTravelImageList from '@/components/admin/CustomerTravelImageList';
+import CustomerTravelImageEditForm from '@/components/admin/CustomerTravelImageEditForm';
 import { getCustomerTravelImages, deleteCustomerTravelImage } from '@/services/customerTravelImagesService';
 import type { CustomerTravelImage } from '@/services/customerTravelImagesService';
 
 const AdminCustomerImages = () => {
   const [images, setImages] = useState<CustomerTravelImage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedImage, setSelectedImage] = useState<CustomerTravelImage | null>(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const navigate = useNavigate();
   
   // Check if user is logged in
@@ -63,6 +66,17 @@ const AdminCustomerImages = () => {
     }
   };
 
+  const handleEditImage = (image: CustomerTravelImage) => {
+    setSelectedImage(image);
+    setIsEditModalOpen(true);
+  };
+
+  const handleEditSuccess = () => {
+    fetchImages();
+    setIsEditModalOpen(false);
+    setSelectedImage(null);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <AdminNavbar />
@@ -96,6 +110,7 @@ const AdminCustomerImages = () => {
                   <CustomerTravelImageList 
                     images={images}
                     onDelete={handleDeleteImage}
+                    onEdit={handleEditImage}
                   />
                 )}
               </CardContent>
@@ -103,6 +118,17 @@ const AdminCustomerImages = () => {
           </div>
         </div>
       </div>
+
+      {/* Edit Modal */}
+      <CustomerTravelImageEditForm
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setSelectedImage(null);
+        }}
+        onSuccess={handleEditSuccess}
+        imageData={selectedImage}
+      />
     </div>
   );
 };

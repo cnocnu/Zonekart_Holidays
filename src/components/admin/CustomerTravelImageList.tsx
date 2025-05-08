@@ -2,14 +2,20 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Pencil } from 'lucide-react';
 import type { CustomerTravelImage } from '@/services/customerTravelImagesService';
 
 interface CustomerTravelImageListProps {
   images: CustomerTravelImage[];
   onDelete: (id: string) => void;
+  onEdit: (image: CustomerTravelImage) => void;
 }
 
-const CustomerTravelImageList: React.FC<CustomerTravelImageListProps> = ({ images, onDelete }) => {
+const CustomerTravelImageList: React.FC<CustomerTravelImageListProps> = ({ 
+  images, 
+  onDelete,
+  onEdit
+}) => {
   // Format date for display
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -54,7 +60,14 @@ const CustomerTravelImageList: React.FC<CustomerTravelImageListProps> = ({ image
                     Uploaded: {formatDate(image.uploaded_at)}
                   </p>
                 </div>
-                <div className="mt-4">
+                <div className="mt-4 flex space-x-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => onEdit(image)}
+                  >
+                    <Pencil size={16} className="mr-1" /> Edit
+                  </Button>
                   <Button 
                     variant="destructive" 
                     size="sm"

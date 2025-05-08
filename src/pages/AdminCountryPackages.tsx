@@ -8,12 +8,15 @@ import { supabase } from '@/integrations/supabase/client';
 import AdminNavbar from '@/components/admin/AdminNavbar';
 import CountryPackageForm from '@/components/admin/CountryPackageForm';
 import CountryPackageList from '@/components/admin/CountryPackageList';
+import CountryPackageEditForm from '@/components/admin/CountryPackageEditForm';
 import { getCountryPackages, deleteCountryPackage } from '@/services/countryPackageService';
 import type { CountryPackage } from '@/services/countryPackageService';
 
 const AdminCountryPackages = () => {
   const [packages, setPackages] = useState<CountryPackage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedPackage, setSelectedPackage] = useState<CountryPackage | null>(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const navigate = useNavigate();
   
   // Check if user is logged in
@@ -63,6 +66,18 @@ const AdminCountryPackages = () => {
     }
   };
 
+  const handleEditPackage = (pkg: CountryPackage) => {
+    setSelectedPackage(pkg);
+    setIsEditModalOpen(true);
+  };
+
+  const handleEditSuccess = () => {
+    toast.success('Package updated successfully');
+    fetchPackages();
+    setIsEditModalOpen(false);
+    setSelectedPackage(null);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <AdminNavbar />
@@ -96,6 +111,7 @@ const AdminCountryPackages = () => {
                   <CountryPackageList 
                     packages={packages}
                     onDelete={handleDeletePackage}
+                    onEdit={handleEditPackage}
                   />
                 )}
               </CardContent>
@@ -103,6 +119,17 @@ const AdminCountryPackages = () => {
           </div>
         </div>
       </div>
+
+      {/* Edit Modal */}
+      <CountryPackageEditForm 
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setSelectedPackage(null);
+        }}
+        onSuccess={handleEditSuccess}
+        packageData={selectedPackage}
+      />
     </div>
   );
 };

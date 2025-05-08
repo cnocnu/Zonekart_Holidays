@@ -9,15 +9,16 @@ import {
   TableCell 
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Trash2, Eye } from 'lucide-react';
+import { Pencil, Trash2, Eye } from 'lucide-react';
 import { type CountryPackage } from '@/services/countryPackageService';
 
 interface CountryPackageListProps {
   packages: CountryPackage[];
   onDelete: (id: string) => void;
+  onEdit: (pkg: CountryPackage) => void;
 }
 
-const CountryPackageList = ({ packages, onDelete }: CountryPackageListProps) => {
+const CountryPackageList = ({ packages, onDelete, onEdit }: CountryPackageListProps) => {
   if (packages.length === 0) {
     return (
       <div className="text-center py-8 text-gray-500">
@@ -71,6 +72,13 @@ const CountryPackageList = ({ packages, onDelete }: CountryPackageListProps) => 
               <TableCell>{formatDate(pkg.created_at)}</TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => onEdit(pkg)}
+                  >
+                    <Pencil size={16} />
+                  </Button>
                   <Button 
                     variant="outline" 
                     size="sm"

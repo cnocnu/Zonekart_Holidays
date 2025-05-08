@@ -1,4 +1,3 @@
-
 import { supabase } from '@/integrations/supabase/client';
 
 export interface CountryPackage {
@@ -17,6 +16,15 @@ export interface CreateCountryPackageDto {
   inclusions: string[];
   price: number;
   imageFile: File;
+}
+
+export interface UpdateCountryPackageDto {
+  id: string;
+  name: string;
+  description: string;
+  inclusions: string[];
+  price: number;
+  imageFile?: File;
 }
 
 export const createCountryPackage = async (data: CreateCountryPackageDto) => {
@@ -129,4 +137,96 @@ export const deleteCountryPackage = async (id: string) => {
   }
 
   return true;
+};
+
+export const updateCountryPackage = async (data: UpdateCountryPackageDto) => {
+  if (!data.id || !data.name || !data.description || !data.price || !data.inclusions || !data.inclusions.length) {
+    throw new Error('All fields are required except image');
+  }
+
+  let imagePath = null;
+  
+  // If a new image is provided, upload it
+  if (data.imageFile) {
+    // Get the current image path to replace it later
+    const { data: packageData, error: fetchError } = await supabase
+      .from('countries')
+      .select('image_path')
+      .eq('id', data.id)
+      .single();
+
+    if (fetchError) {
+      throw new Error(`Error fetching package: ${fetchError.message}`);
+    }
+    
+    // Generate a unique file name based on country name
+    const fileName = `${data.name.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`;
+    const fileExt = data.imageFile.name.split('.').pop();
+    const filePath = `${fileName}.${fileExt}`;
+
+    // Upload new image to Supabase storage
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from('travel_packages')
+      .upload(filePath, data.imageFile, {
+        cacheControl: '3600',
+        upsert: false
+      });
+
+    if (uploadError) {
+      throw new Error(`Error uploading image: ${uploadError.message}`);
+    }
+
+    // Get public URL for the new image
+    const { data: publicUrlData } = supabase.storage
+      .from('travel_packages')
+      .getPublicUrl(filePath);
+
+    imagePath = publicUrlData.publicUrl;
+    
+    // Try to delete the old image if it exists
+    if (packageData?.image_path) {
+      // Extract the filename from the URL
+      const imageUrl = new URL(packageData.image_path);
+      const pathParts = imageUrl.pathname.split('/');
+      const oldFileName = pathParts[pathParts.length - 1];
+
+      // Delete the old image from storage if it exists
+      if (oldFileName) {
+        const { error: storageError } = await supabase.storage
+          .from('travel_packages')
+          .remove([oldFileName]);
+
+        if (storageError) {
+          console.error('Error deleting old image:', storageError);
+          // Continue with update even if old image deletion fails
+        }
+      }
+    }
+  }
+
+  // Update record in countries table
+  const updateData: Record<string, any> = {
+    name: data.name,
+    description: data.description,
+    price: data.price,
+    inclusions: data.inclusions
+  };
+  
+  // Only add image_path if a new image was uploaded
+  if (imagePath) {
+    updateData.image_path = imagePath;
+  }
+
+  const { data: updatedData, error: updateError } = await supabase
+    .from('countries')
+    .update(updateData)
+    .eq('id', data.id)
+    .select()
+    .single();
+
+  if (updateError) {
+    throw new Error(`Error updating country package: ${updateError.message}`);
+  }
+
+  return updatedData as CountryPackage;
 };
