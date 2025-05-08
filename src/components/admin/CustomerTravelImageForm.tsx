@@ -62,7 +62,14 @@ const CustomerTravelImageForm: React.FC<CustomerTravelImageFormProps> = ({ onSuc
         throw new Error('Missing required fields');
       }
       
-      await uploadCustomerTravelImage(data);
+      // Since FormValues now exactly matches CreateCustomerTravelImageDto (non-optional fields)
+      await uploadCustomerTravelImage({
+        imageFile: data.imageFile,
+        country: data.country,
+        numberOfPeople: data.numberOfPeople,
+        daysAgo: data.daysAgo
+      });
+      
       toast.success('Travel image uploaded successfully');
       
       // Reset form and preview
