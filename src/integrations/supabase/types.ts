@@ -72,6 +72,33 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_travel_images: {
+        Row: {
+          country: string
+          id: string
+          image_url: string
+          number_of_people: number
+          travel_date: string
+          uploaded_at: string
+        }
+        Insert: {
+          country: string
+          id?: string
+          image_url: string
+          number_of_people: number
+          travel_date: string
+          uploaded_at?: string
+        }
+        Update: {
+          country?: string
+          id?: string
+          image_url?: string
+          number_of_people?: number
+          travel_date?: string
+          uploaded_at?: string
+        }
+        Relationships: []
+      }
       google_reviews: {
         Row: {
           "Photo Count": string | null
