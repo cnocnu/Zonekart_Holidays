@@ -128,30 +128,30 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          interested_package: string
           message: string | null
           name: string
-          phone: string
-          selected_package: string
+          phone_number: string
           status: string | null
         }
         Insert: {
           created_at?: string
           email: string
           id?: string
+          interested_package: string
           message?: string | null
           name: string
-          phone: string
-          selected_package: string
+          phone_number: string
           status?: string | null
         }
         Update: {
           created_at?: string
           email?: string
           id?: string
+          interested_package?: string
           message?: string | null
           name?: string
-          phone?: string
-          selected_package?: string
+          phone_number?: string
           status?: string | null
         }
         Relationships: []

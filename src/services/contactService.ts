@@ -4,26 +4,26 @@ import { supabase } from '@/integrations/supabase/client';
 export interface ContactMessage {
   name: string;
   email: string;
-  phone: string;
+  phone_number: string;
   interested_package: string;
-  message: string;
+  message?: string;
 }
 
 export const submitContactMessage = async (contactData: ContactMessage) => {
   try {
     const { data, error } = await supabase
-      .from('contact_messages')
+      .from('inquiries')
       .insert(contactData)
       .select();
     
     if (error) {
-      console.error('Error submitting contact message:', error);
+      console.error('Error submitting inquiry:', error);
       throw error;
     }
     
     return { success: true, data };
   } catch (error) {
-    console.error('Failed to submit contact message:', error);
+    console.error('Failed to submit inquiry:', error);
     return { success: false, error };
   }
 };
@@ -31,9 +31,9 @@ export const submitContactMessage = async (contactData: ContactMessage) => {
 export const getContactMessages = async () => {
   try {
     const { data, error } = await supabase
-      .from('contact_messages')
+      .from('inquiries')
       .select('*')
-      .order('submission_date', { ascending: false });
+      .order('created_at', { ascending: false });
     
     if (error) {
       throw error;
@@ -41,7 +41,7 @@ export const getContactMessages = async () => {
     
     return data || [];
   } catch (error) {
-    console.error('Error fetching contact messages:', error);
+    console.error('Error fetching inquiries:', error);
     return [];
   }
 };
@@ -49,7 +49,7 @@ export const getContactMessages = async () => {
 export const updateContactStatus = async (id: string, status: string) => {
   try {
     const { error } = await supabase
-      .from('contact_messages')
+      .from('inquiries')
       .update({ status })
       .eq('id', id);
     
@@ -59,7 +59,7 @@ export const updateContactStatus = async (id: string, status: string) => {
     
     return { success: true };
   } catch (error) {
-    console.error('Error updating contact status:', error);
+    console.error('Error updating inquiry status:', error);
     return { success: false, error };
   }
 };

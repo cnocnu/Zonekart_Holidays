@@ -20,8 +20,8 @@ type Inquiry = {
   id: string;
   name: string;
   email: string;
-  phone: string;
-  selected_package: string;
+  phone_number: string;
+  interested_package: string;
   message: string | null;
   created_at: string;
   status?: string | null;
@@ -134,9 +134,9 @@ const AdminDashboard = () => {
                           <TableCell className="font-medium">{inquiry.name}</TableCell>
                           <TableCell className="hidden md:table-cell">
                             <div>{inquiry.email}</div>
-                            <div className="text-sm text-gray-500">{inquiry.phone}</div>
+                            <div className="text-sm text-gray-500">{inquiry.phone_number}</div>
                           </TableCell>
-                          <TableCell>{inquiry.selected_package}</TableCell>
+                          <TableCell>{inquiry.interested_package}</TableCell>
                           <TableCell className="hidden sm:table-cell">
                             {formatDate(inquiry.created_at)}
                           </TableCell>
@@ -195,11 +195,11 @@ const AdminDashboard = () => {
                   </div>
                   <div>
                     <h3 className="font-medium text-sm text-gray-500">Phone</h3>
-                    <p>{selectedInquiry.phone}</p>
+                    <p>{selectedInquiry.phone_number}</p>
                   </div>
                   <div>
                     <h3 className="font-medium text-sm text-gray-500">Package</h3>
-                    <p>{selectedInquiry.selected_package}</p>
+                    <p>{selectedInquiry.interested_package}</p>
                   </div>
                   <div>
                     <h3 className="font-medium text-sm text-gray-500">Date</h3>

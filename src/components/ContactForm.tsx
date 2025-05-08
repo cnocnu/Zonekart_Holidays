@@ -18,9 +18,9 @@ import { useQuery } from '@tanstack/react-query';
 const contactFormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
   email: z.string().email({ message: 'Please enter a valid email address' }),
-  phone: z.string().min(6, { message: 'Please enter a valid phone number' }),
+  phone_number: z.string().min(6, { message: 'Please enter a valid phone number' }),
   interested_package: z.string({ required_error: 'Please select a package' }),
-  message: z.string().min(5, { message: 'Message must be at least 5 characters' }),
+  message: z.string().min(5, { message: 'Message must be at least 5 characters' }).optional(),
 });
 
 type ContactFormValues = z.infer<typeof contactFormSchema>;
@@ -41,7 +41,7 @@ const ContactForm = () => {
     defaultValues: {
       name: '',
       email: '',
-      phone: '',
+      phone_number: '',
       interested_package: '',
       message: '',
     },
@@ -115,7 +115,7 @@ const ContactForm = () => {
           
           <FormField
             control={form.control}
-            name="phone"
+            name="phone_number"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Phone Number</FormLabel>
