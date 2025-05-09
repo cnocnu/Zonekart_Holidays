@@ -9,39 +9,6 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      contact_messages: {
-        Row: {
-          email: string
-          id: string
-          interested_package: string
-          message: string
-          name: string
-          phone: string
-          status: string
-          submission_date: string
-        }
-        Insert: {
-          email: string
-          id?: string
-          interested_package: string
-          message: string
-          name: string
-          phone: string
-          status?: string
-          submission_date?: string
-        }
-        Update: {
-          email?: string
-          id?: string
-          interested_package?: string
-          message?: string
-          name?: string
-          phone?: string
-          status?: string
-          submission_date?: string
-        }
-        Relationships: []
-      }
       countries: {
         Row: {
           created_at: string

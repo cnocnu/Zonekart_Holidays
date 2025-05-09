@@ -7,12 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { getTourPackages } from '@/services/tourPackageService';
 import { submitContactMessage, ContactMessage } from '@/services/contactService';
 import { useQuery } from '@tanstack/react-query';
+import { Loader2 } from 'lucide-react';
 
 // Define the form schema with validation
 const contactFormSchema = z.object({
@@ -85,7 +85,7 @@ const ContactForm = () => {
   };
   
   return (
-    <Card className="p-6">
+    <div className="p-6 bg-white rounded-lg shadow-md">
       <h3 className="text-2xl font-bold mb-4">Send Us A Message</h3>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -137,7 +137,7 @@ const ContactForm = () => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Interested Package</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select a package" />
@@ -165,7 +165,7 @@ const ContactForm = () => {
             name="message"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Your Message</FormLabel>
+                <FormLabel>Your Message (Optional)</FormLabel>
                 <FormControl>
                   <Textarea 
                     placeholder="Enter your message or special requirements" 
@@ -183,11 +183,16 @@ const ContactForm = () => {
             className="w-full bg-zonekart-blue hover:bg-zonekart-dark-blue"
             disabled={isSubmitting}
           >
-            {isSubmitting ? 'Sending...' : 'Send Message'}
+            {isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Sending...
+              </>
+            ) : 'Send Message'}
           </Button>
         </form>
       </Form>
-    </Card>
+    </div>
   );
 };
 
