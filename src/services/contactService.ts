@@ -1,3 +1,4 @@
+
 import { supabase } from '@/integrations/supabase/client';
 
 export interface ContactMessage {
@@ -13,7 +14,7 @@ export const submitContactMessage = async (contactData: ContactMessage) => {
   try {
     const { data, error } = await supabase
       .from('inquiries')
-      .insert(contactData)
+      .insert([contactData])
       .select();
     
     if (error) {
