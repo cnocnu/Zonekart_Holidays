@@ -60,7 +60,7 @@ const ContactForm = () => {
         throw new Error('Failed to submit message');
       }
       
-      console.log('Submission successful:', result);
+      console.log('Submission successful');
       
       // Show success message
       toast({
