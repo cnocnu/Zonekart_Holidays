@@ -3,7 +3,7 @@ import React from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import AboutUs from '@/components/AboutUs';
-import FeaturedPackages from '@/components/FeaturedPackages';
+import HomePackagePreview from '@/components/HomePackagePreview';
 import Testimonials from '@/components/Testimonials';
 import InquiryForm from '@/components/InquiryForm';
 import Footer from '@/components/Footer';
@@ -37,7 +37,7 @@ const Index = () => {
       <Navbar />
       <Hero />
       <AboutUs />
-      <FeaturedPackages />
+      <HomePackagePreview />
       <div id="reviews">
         <Testimonials />
       </div>
