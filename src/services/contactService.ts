@@ -12,9 +12,16 @@ export interface ContactMessage {
 export const submitContactMessage = async (contactData: ContactMessage) => {
   console.log('Submitting contact message:', contactData);
   try {
+    // Use explicit column names in the insert to ensure proper formatting
     const { error } = await supabase
       .from('inquiries')
-      .insert([contactData]);
+      .insert({
+        name: contactData.name,
+        email: contactData.email,
+        phone_number: contactData.phone_number,
+        interested_package: contactData.interested_package,
+        message: contactData.message || null
+      });
     
     if (error) {
       console.error('Error submitting inquiry:', error);
