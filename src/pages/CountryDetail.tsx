@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getCountryPackages } from '@/services/countryPackageService';
@@ -17,6 +17,11 @@ const CountryDetail = () => {
   const navigate = useNavigate();
   
   const decodedName = decodeURIComponent(name || '');
+  
+  // Scroll to top when component mounts
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   
   // Fetch country package details
   const { 
@@ -159,7 +164,7 @@ const CountryDetail = () => {
                 </div>
               </div>
               
-              {/* Traveler Experiences - Only show if there are images */}
+              {/* Traveler Experiences - Only render if there are images */}
               {customerImages.length > 0 && (
                 <TravelerExperiencesSlideshow images={customerImages} />
               )}

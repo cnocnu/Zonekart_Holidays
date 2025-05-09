@@ -46,12 +46,12 @@ const TravelerExperiencesSlideshow = ({ images }: TravelerExperiencesSlideshowPr
       >
         <CarouselContent>
           {images.map((image) => (
-            <CarouselItem key={image.id} className="md:basis-1/2 lg:basis-1/3 pl-4">
+            <CarouselItem key={image.id} className="md:basis-1/3 lg:basis-1/4 pl-4">
               <div className="h-full">
                 <Card className="overflow-hidden border-0 shadow-lg h-full">
                   <CardContent className="p-0">
                     <div className="relative">
-                      <AspectRatio ratio={4/5} className="bg-gray-100">
+                      <AspectRatio ratio={1/1} className="bg-gray-100">
                         <img 
                           src={image.image_url} 
                           alt={`Travelers in ${image.country}`}
