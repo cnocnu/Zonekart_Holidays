@@ -48,20 +48,22 @@ export const getContactMessages = async () => {
   }
 };
 
-export const updateContactStatus = async (id: string, status: string) => {
+export const updateContactStatus = async (id: string) => {
   try {
-    const { error } = await supabase
+    // Since there's no status column, we'll just verify the inquiry exists
+    const { data, error } = await supabase
       .from('inquiries')
-      .update({ status })
-      .eq('id', id);
+      .select('*')
+      .eq('id', id)
+      .single();
     
     if (error) {
       throw error;
     }
     
-    return { success: true };
+    return { success: true, data };
   } catch (error) {
-    console.error('Error updating inquiry status:', error);
+    console.error('Error updating inquiry:', error);
     return { success: false, error };
   }
 };

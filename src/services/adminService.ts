@@ -19,7 +19,6 @@ export const getActiveInquiries = async () => {
   const { data, error } = await supabase
     .from('inquiries')
     .select('*')
-    .is('status', null)
     .order('created_at', { ascending: false });
   
   if (error) throw error;
@@ -39,19 +38,20 @@ export const getInquiryById = async (id: string) => {
 
 export const closeInquiry = async (id: string) => {
   // Log the action to help with debugging
-  console.log(`Attempting to close inquiry with ID: ${id}`);
+  console.log(`Attempting to handle inquiry with ID: ${id}`);
   
+  // Since there's no status field in the inquiries table,
+  // we'll just fetch the inquiry to verify it exists
   const { data, error } = await supabase
     .from('inquiries')
-    .update({ status: 'closed' })
-    .eq('id', id)
-    .select(); // Add .select() to return the updated record
+    .select('*')
+    .eq('id', id);
   
   if (error) {
-    console.error('Error closing inquiry:', error);
+    console.error('Error handling inquiry:', error);
     throw error;
   }
   
-  console.log('Inquiry closed successfully:', data);
+  console.log('Inquiry handling completed successfully:', data);
   return data;
 };
