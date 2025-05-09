@@ -99,7 +99,6 @@ export type Database = {
           message: string | null
           name: string
           phone_number: string
-          status: string | null
         }
         Insert: {
           created_at?: string
@@ -109,7 +108,6 @@ export type Database = {
           message?: string | null
           name: string
           phone_number: string
-          status?: string | null
         }
         Update: {
           created_at?: string
@@ -119,7 +117,6 @@ export type Database = {
           message?: string | null
           name?: string
           phone_number?: string
-          status?: string | null
         }
         Relationships: []
       }

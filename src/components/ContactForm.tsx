@@ -19,7 +19,7 @@ const contactFormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
   email: z.string().email({ message: 'Please enter a valid email address' }),
   phone_number: z.string().min(6, { message: 'Please enter a valid phone number' }),
-  interested_package: z.string({ required_error: 'Please select a package' }),
+  interested_package: z.string().min(1, { message: 'Please select a package' }),
   message: z.string().optional(),
 });
 
