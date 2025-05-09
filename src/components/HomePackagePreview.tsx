@@ -1,15 +1,20 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { CountryPackage } from '@/services/countryPackageService';
+import { updatePackageImage } from '@/services/packageImageService';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { MapPin, ArrowRight } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { MapPin, Clock, Users, Calendar, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
 const HomePackagePreview = () => {
+  const [activeTab, setActiveTab] = useState('all');
+  
   const { data: packages = [], isLoading, error } = useQuery({
     queryKey: ['homeCountryPackages'],
     queryFn: async () => {
@@ -31,12 +36,36 @@ const HomePackagePreview = () => {
     }
   });
 
+  // Extract unique destinations for tabs
+  const destinations = ['all', ...new Set(packages.map(pkg => pkg.name))].slice(0, 7);
+
+  const filteredPackages = activeTab === 'all' 
+    ? packages 
+    : packages.filter(pkg => pkg.name === activeTab);
+
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
       maximumFractionDigits: 0,
     }).format(price);
+  };
+
+  // Example data for additional fields - in a real app, these would be from the database
+  const getDuration = (pkg: CountryPackage) => {
+    const durations = ["3 Nights / 4 Days", "5 Nights / 6 Days", "7 Nights / 8 Days", "4 Nights / 5 Days"];
+    return durations[Math.floor(Math.random() * durations.length)];
+  };
+
+  const getTravelWindow = (pkg: CountryPackage) => {
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const startMonth = months[Math.floor(Math.random() * 12)];
+    const endMonth = months[Math.floor(Math.random() * 12)];
+    return `${startMonth} - ${endMonth} 2024`;
+  };
+
+  const getMinTravellers = (pkg: CountryPackage) => {
+    return Math.floor(Math.random() * 3) + 1;
   };
   
   return (
@@ -51,47 +80,89 @@ const HomePackagePreview = () => {
           </p>
         </div>
         
+        {/* Destination Tabs */}
+        <div className="mb-8 flex justify-center">
+          <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab} className="w-full max-w-3xl">
+            <TabsList className="flex flex-wrap justify-center bg-white border rounded-full p-1 shadow-sm">
+              {destinations.map((destination) => (
+                <TabsTrigger 
+                  key={destination} 
+                  value={destination}
+                  className="rounded-full px-4 py-2 text-sm data-[state=active]:bg-zonekart-blue data-[state=active]:text-white"
+                >
+                  {destination === 'all' ? 'All Destinations' : destination}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
+        
         {isLoading ? (
           <div className="text-center py-8">
-            <p className="text-lg">Loading packages...</p>
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-zonekart-blue border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]" role="status">
+              <span className="!absolute !-m-px !h-px !w-px !overflow-hidden !whitespace-nowrap !border-0 !p-0 ![clip:rect(0,0,0,0)]">Loading...</span>
+            </div>
+            <p className="mt-2 text-lg">Loading packages...</p>
           </div>
         ) : error ? (
           <div className="text-center py-8">
             <p className="text-lg text-red-500">Failed to load packages. Please try again.</p>
           </div>
-        ) : packages.length === 0 ? (
+        ) : filteredPackages.length === 0 ? (
           <div className="text-center py-8">
             <p className="text-lg text-gray-500">No travel packages available at the moment.</p>
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-              {packages.map((pkg) => (
-                <Card key={pkg.id} className="overflow-hidden hover:shadow-lg transition-shadow h-full flex flex-col">
-                  <div className="h-40 overflow-hidden">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+              {filteredPackages.map((pkg) => (
+                <Card key={pkg.id} className="overflow-hidden rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 border-0 flex flex-col h-full">
+                  <div className="h-56 relative overflow-hidden">
                     <img 
                       src={pkg.image_path} 
                       alt={pkg.name} 
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
                     />
-                  </div>
-                  <CardContent className="p-4 flex-grow flex flex-col">
-                    <div className="flex items-center mb-2">
-                      <MapPin className="h-4 w-4 mr-1 text-zonekart-blue" />
-                      <h3 className="text-lg font-bold">{pkg.name}</h3>
-                    </div>
-                    <p className="text-gray-600 mb-3 text-sm line-clamp-2 flex-grow">
-                      {pkg.description}
-                    </p>
-                    <div className="flex items-center justify-between mt-auto">
-                      <p className="text-lg font-bold text-zonekart-orange">
+                    <div className="absolute top-4 right-4 z-10">
+                      <Badge className="bg-zonekart-orange text-white font-bold text-sm px-3 py-1 rounded-full shadow-md">
                         {formatPrice(pkg.price)}
-                      </p>
+                      </Badge>
                     </div>
-                    <div className="mt-3">
+                  </div>
+                  <CardContent className="p-5 flex-grow flex flex-col">
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">{pkg.name}</h3>
+                    
+                    <div className="space-y-2 mb-4 flex-grow">
+                      <div className="flex items-center text-gray-600">
+                        <MapPin className="h-4 w-4 mr-2 text-zonekart-blue" />
+                        <span className="text-sm">{pkg.name}</span>
+                      </div>
+                      
+                      <div className="flex items-center text-gray-600">
+                        <Clock className="h-4 w-4 mr-2 text-zonekart-blue" />
+                        <span className="text-sm">{getDuration(pkg)}</span>
+                      </div>
+                      
+                      <div className="flex items-center text-gray-600">
+                        <Calendar className="h-4 w-4 mr-2 text-zonekart-blue" />
+                        <span className="text-sm">{getTravelWindow(pkg)}</span>
+                      </div>
+                      
+                      <div className="flex items-center text-gray-600">
+                        <Users className="h-4 w-4 mr-2 text-zonekart-blue" />
+                        <span className="text-sm">Min {getMinTravellers(pkg)} travelers</span>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-3 mt-auto">
                       <Link to={`/country/${encodeURIComponent(pkg.name)}`}>
                         <Button variant="outline" className="w-full border-zonekart-blue text-zonekart-blue hover:bg-zonekart-blue/10">
                           Details
+                        </Button>
+                      </Link>
+                      <Link to="/contact">
+                        <Button className="w-full bg-zonekart-orange hover:bg-zonekart-orange/90 text-white">
+                          Book Now
                         </Button>
                       </Link>
                     </div>

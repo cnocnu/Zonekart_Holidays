@@ -13,6 +13,7 @@ import AdminCustomerImages from "./pages/AdminCustomerImages";
 import CountryPackages from "./pages/CountryPackages";
 import CountryPackageDetail from "./pages/CountryPackageDetail";
 import CountryDetail from "./pages/CountryDetail";
+import Contact from "./pages/Contact";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const App = () => (
           <Route path="/countries" element={<CountryPackages />} />
           <Route path="/countries/:id" element={<CountryPackageDetail />} />
           <Route path="/country/:name" element={<CountryDetail />} />
+          <Route path="/contact" element={<Contact />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
