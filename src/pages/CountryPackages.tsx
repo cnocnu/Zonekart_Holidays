@@ -6,8 +6,9 @@ import { Link } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { MapPin } from 'lucide-react';
+import { MapPin, ArrowRight } from 'lucide-react';
 
 const CountryPackages = () => {
   const { data: packages = [], isLoading, error } = useQuery({
@@ -62,34 +63,39 @@ const CountryPackages = () => {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 {packages.map((pkg) => (
-                  <Link to={`/countries/${pkg.id}`} key={pkg.id}>
-                    <Card className="overflow-hidden hover:shadow-lg transition-shadow h-full flex flex-col">
-                      <div className="h-48 overflow-hidden">
-                        <img 
-                          src={pkg.image_path} 
-                          alt={pkg.name} 
-                          className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
-                        />
+                  <Card key={pkg.id} className="overflow-hidden hover:shadow-lg transition-shadow h-full flex flex-col">
+                    <div className="h-48 overflow-hidden">
+                      <img 
+                        src={pkg.image_path} 
+                        alt={pkg.name} 
+                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                      />
+                    </div>
+                    <CardContent className="p-6 flex-grow flex flex-col">
+                      <div className="flex items-center mb-2">
+                        <MapPin className="h-4 w-4 mr-1 text-zonekart-blue" />
+                        <h3 className="text-lg font-bold">{pkg.name}</h3>
                       </div>
-                      <CardContent className="p-6 flex-grow flex flex-col">
-                        <div className="flex items-center mb-2">
-                          <MapPin className="h-4 w-4 mr-1 text-zonekart-blue" />
-                          <h3 className="text-lg font-bold">{pkg.name}</h3>
-                        </div>
-                        <p className="text-gray-600 mb-3 line-clamp-2 flex-grow">
-                          {pkg.description}
+                      <p className="text-gray-600 mb-3 line-clamp-2 flex-grow">
+                        {pkg.description}
+                      </p>
+                      <div className="flex items-center justify-between mt-auto">
+                        <p className="text-lg font-bold text-zonekart-orange">
+                          {formatPrice(pkg.price)}
                         </p>
-                        <div className="flex items-center justify-between mt-auto">
-                          <p className="text-lg font-bold text-zonekart-orange">
-                            {formatPrice(pkg.price)}
-                          </p>
-                          <span className="text-sm text-gray-500">
-                            {pkg.inclusions.length} inclusions
-                          </span>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
+                        <span className="text-sm text-gray-500">
+                          {pkg.inclusions.length} inclusions
+                        </span>
+                      </div>
+                      <div className="mt-4 flex justify-end">
+                        <Link to={`/country/${encodeURIComponent(pkg.name)}`}>
+                          <Button className="bg-zonekart-blue hover:bg-zonekart-blue/90">
+                            Details <ArrowRight className="ml-2 h-4 w-4" />
+                          </Button>
+                        </Link>
+                      </div>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
             )}

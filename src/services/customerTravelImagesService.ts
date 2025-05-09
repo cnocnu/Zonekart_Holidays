@@ -1,4 +1,3 @@
-
 import { supabase } from '@/integrations/supabase/client';
 
 export interface CustomerTravelImage {
@@ -228,4 +227,15 @@ export const deleteCustomerTravelImage = async (id: string) => {
   }
 
   return true;
+};
+
+export const getCustomerTravelImagesByCountry = async (countryName: string) => {
+  const { data, error } = await supabase
+    .from('customer_travel_images')
+    .select('*')
+    .eq('country', countryName)
+    .order('uploaded_at', { ascending: false });
+
+  if (error) throw new Error(`Error fetching customer travel images: ${error.message}`);
+  return data as CustomerTravelImage[];
 };
