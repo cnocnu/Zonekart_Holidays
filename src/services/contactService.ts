@@ -10,6 +10,7 @@ export interface ContactMessage {
 }
 
 export const submitContactMessage = async (contactData: ContactMessage) => {
+  console.log('Submitting contact message:', contactData);
   try {
     const { data, error } = await supabase
       .from('inquiries')
@@ -21,6 +22,7 @@ export const submitContactMessage = async (contactData: ContactMessage) => {
       throw error;
     }
     
+    console.log('Contact message submitted successfully:', data);
     return { success: true, data };
   } catch (error) {
     console.error('Failed to submit inquiry:', error);

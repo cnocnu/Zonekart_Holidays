@@ -20,7 +20,7 @@ const contactFormSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address' }),
   phone_number: z.string().min(6, { message: 'Please enter a valid phone number' }),
   interested_package: z.string({ required_error: 'Please select a package' }),
-  message: z.string().min(5, { message: 'Message must be at least 5 characters' }).optional(),
+  message: z.string().optional(),
 });
 
 type ContactFormValues = z.infer<typeof contactFormSchema>;
@@ -50,13 +50,17 @@ const ContactForm = () => {
   // Handle form submission
   const onSubmit = async (values: ContactFormValues) => {
     setIsSubmitting(true);
+    console.log('Submitting form with values:', values);
     
     try {
       const result = await submitContactMessage(values as ContactMessage);
       
       if (!result.success) {
+        console.error('Submission failed:', result.error);
         throw new Error('Failed to submit message');
       }
+      
+      console.log('Submission successful:', result);
       
       // Show success message
       toast({
