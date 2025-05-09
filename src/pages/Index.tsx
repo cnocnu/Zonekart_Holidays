@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import AboutUs from '@/components/AboutUs';
@@ -12,6 +12,11 @@ import { getTourPackages } from '@/services/tourPackageService';
 import { getGoogleReviews } from '@/services/reviewsService';
 
 const Index = () => {
+  // Scroll to top when component mounts
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   // Pre-fetch tour packages to warm up the query cache
   useQuery({
     queryKey: ['tourPackages'],

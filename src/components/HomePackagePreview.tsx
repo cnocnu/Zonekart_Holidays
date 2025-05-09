@@ -116,18 +116,19 @@ const HomePackagePreview = () => {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
               {filteredPackages.map((pkg) => (
-                <Card key={pkg.id} className="overflow-hidden rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 border-0 flex flex-col h-full">
-                  <div className="h-56 relative overflow-hidden">
+                <Card key={pkg.id} className="overflow-hidden rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border-0 flex flex-col h-full transform hover:-translate-y-1 hover:scale-[1.01]">
+                  <div className="h-56 relative overflow-hidden group">
                     <img 
                       src={pkg.image_path} 
                       alt={pkg.name} 
-                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                     <div className="absolute top-4 right-4 z-10">
-                      <Badge className="bg-zonekart-orange text-white font-bold text-sm px-3 py-1 rounded-full shadow-md">
+                      <Badge className="bg-zonekart-orange text-white font-bold px-3 py-1 rounded-full shadow-md">
                         {formatPrice(pkg.price)}
                       </Badge>
                     </div>
+                    <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   </div>
                   <CardContent className="p-5 flex-grow flex flex-col">
                     <h3 className="text-xl font-bold text-gray-900 mb-2">{pkg.name}</h3>
@@ -156,12 +157,12 @@ const HomePackagePreview = () => {
                     
                     <div className="grid grid-cols-2 gap-3 mt-auto">
                       <Link to={`/country/${encodeURIComponent(pkg.name)}`}>
-                        <Button variant="outline" className="w-full border-zonekart-blue text-zonekart-blue hover:bg-zonekart-blue/10">
+                        <Button variant="outline" className="w-full border-zonekart-blue text-zonekart-blue hover:bg-zonekart-blue/10 transition-all hover:shadow-md">
                           Details
                         </Button>
                       </Link>
                       <Link to="/contact">
-                        <Button className="w-full bg-zonekart-orange hover:bg-zonekart-orange/90 text-white">
+                        <Button className="w-full bg-zonekart-orange hover:bg-zonekart-orange/90 text-white transition-all hover:shadow-md">
                           Book Now
                         </Button>
                       </Link>
@@ -173,7 +174,7 @@ const HomePackagePreview = () => {
             
             <div className="text-center">
               <Link to="/countries">
-                <Button className="bg-zonekart-blue hover:bg-zonekart-blue/90 px-6 py-3 rounded-md text-white font-medium text-lg transition-all transform hover:scale-105">
+                <Button className="bg-zonekart-blue hover:bg-zonekart-blue/90 px-8 py-3 rounded-full text-white font-medium text-lg transition-all transform hover:scale-105 shadow-md">
                   Explore More Packages <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
