@@ -12,16 +12,16 @@ export interface ContactMessage {
 export const submitContactMessage = async (contactData: ContactMessage) => {
   console.log('Submitting contact message:', contactData);
   try {
-    // Insert data into inquiries table without using select()
+    // Insert data into inquiries table as an array with a single object
     const { error } = await supabase
       .from('inquiries')
-      .insert({
+      .insert([{
         name: contactData.name,
         email: contactData.email,
         phone_number: contactData.phone_number,
         interested_package: contactData.interested_package,
         message: contactData.message || null
-      }, { returning: 'minimal' });
+      }]);
     
     if (error) {
       console.error('Error submitting inquiry:', error);
