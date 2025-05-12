@@ -1,4 +1,3 @@
-
 import React, { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -12,6 +11,7 @@ import { ArrowLeft, Check, MapPin, Calendar, Clock, Users } from 'lucide-react';
 import { ScrollArea } from "@/components/ui/scroll-area";
 import TravelerExperiencesSlideshow from '@/components/TravelerExperiencesSlideshow';
 import { Card } from '@/components/ui/card';
+import { AspectRatio } from "@/components/ui/aspect-ratio";
 
 const CountryDetail = () => {
   const { name } = useParams<{ name: string }>();
@@ -77,6 +77,9 @@ const CountryDetail = () => {
   const isLoading = isLoadingPackage || isLoadingImages;
   const error = packageError || imagesError;
   
+  // Default placeholder image if any package is missing an image
+  const placeholderImage = "/placeholder.svg";
+
   if (error) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -138,12 +141,18 @@ const CountryDetail = () => {
                   {countryPackages.map((packageData, index) => (
                     <Card key={packageData.id} className="overflow-hidden rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300 border-0 w-full">
                       <div className="grid md:grid-cols-3 h-full">
-                        <div className="md:col-span-1">
-                          <img 
-                            src={packageData.image_path} 
-                            alt={packageData.name} 
-                            className="w-full h-full object-cover"
-                          />
+                        <div className="md:col-span-1 h-full">
+                          {/* New: Using AspectRatio for consistent image sizing */}
+                          <AspectRatio ratio={4/3} className="h-full">
+                            <img 
+                              src={packageData.image_path || placeholderImage} 
+                              alt={packageData.name} 
+                              className="w-full h-full object-cover rounded-l-lg"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = placeholderImage;
+                              }}
+                            />
+                          </AspectRatio>
                         </div>
                         <div className="p-4 md:col-span-2">
                           <div className="flex justify-between items-start">
