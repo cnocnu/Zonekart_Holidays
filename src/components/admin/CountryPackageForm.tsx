@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { toast } from 'sonner';
-import { Plus, Trash, Upload } from 'lucide-react';
+import { Plus, Trash, Upload, IndianRupee } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -181,7 +181,7 @@ const CountryPackageForm: React.FC<CountryPackageFormProps> = ({ onSuccess }) =>
           ))}
         </div>
 
-        {/* Price - Updated to INR */}
+        {/* Price - Updated to INR with free text input */}
         <FormField
           control={form.control}
           name="price"
@@ -191,15 +191,19 @@ const CountryPackageForm: React.FC<CountryPackageFormProps> = ({ onSuccess }) =>
               <FormControl>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                    <span className="text-gray-500">₹</span>
+                    <IndianRupee className="h-4 w-4 text-gray-500" />
                   </div>
                   <Input 
-                    type="number" 
-                    min="0" 
-                    step="1"
+                    type="text"
+                    inputMode="numeric"
                     {...field} 
-                    onChange={e => field.onChange(parseFloat(e.target.value) || 0)}
-                    value={field.value}
+                    onChange={(e) => {
+                      const value = e.target.value.trim();
+                      if (value === '' || /^\d+(\.\d*)?$/.test(value)) {
+                        field.onChange(value === '' ? 0 : parseFloat(value));
+                      }
+                    }}
+                    value={field.value === 0 ? '' : field.value}
                     className="pl-8"
                     placeholder="Enter price in INR"
                   />

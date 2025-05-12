@@ -11,7 +11,7 @@ import {
   DialogTitle,
   DialogFooter
 } from '@/components/ui/dialog';
-import { X, Plus, Loader2 } from 'lucide-react';
+import { X, Plus, Loader2, IndianRupee } from 'lucide-react';
 import { type CountryPackage, updateCountryPackage } from '@/services/countryPackageService';
 
 interface CountryPackageEditFormProps {
@@ -72,6 +72,13 @@ const CountryPackageEditForm: React.FC<CountryPackageEditFormProps> = ({
   const handleRemoveInclusion = (index: number) => {
     const updatedInclusions = inclusions.filter((_, i) => i !== index);
     setInclusions(updatedInclusions);
+  };
+
+  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.trim();
+    if (value === '' || /^\d+(\.\d*)?$/.test(value)) {
+      setPrice(value === '' ? 0 : parseFloat(value));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -148,16 +155,16 @@ const CountryPackageEditForm: React.FC<CountryPackageEditFormProps> = ({
             <Label htmlFor="price">Price (INR)</Label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <span className="text-gray-500">₹</span>
+                <IndianRupee className="h-4 w-4 text-gray-500" />
               </div>
               <Input
                 id="price"
-                type="number"
-                min="1"
-                step="1"
-                value={price}
-                onChange={(e) => setPrice(Number(e.target.value))}
+                type="text"
+                inputMode="numeric"
+                value={price === 0 ? '' : price}
+                onChange={handlePriceChange}
                 className="pl-8"
+                placeholder="Enter price in INR"
                 required
               />
             </div>
