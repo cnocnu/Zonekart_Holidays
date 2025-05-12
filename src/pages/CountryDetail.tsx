@@ -131,12 +131,12 @@ const CountryDetail = () => {
                 <h1 className="text-3xl font-bold">{decodedName}</h1>
               </div>
               
-              {/* Country Packages List */}
+              {/* Country Packages List - Changed from grid to flex column */}
               <div className="mb-10">
                 <h2 className="text-2xl font-semibold mb-6">Available Packages</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="flex flex-col space-y-6">
                   {countryPackages.map((packageData, index) => (
-                    <Card key={packageData.id} className="overflow-hidden rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300 border-0">
+                    <Card key={packageData.id} className="overflow-hidden rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300 border-0 w-full">
                       <div className="grid md:grid-cols-3 h-full">
                         <div className="md:col-span-1">
                           <img 
