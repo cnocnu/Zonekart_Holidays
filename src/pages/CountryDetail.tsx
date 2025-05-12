@@ -8,9 +8,10 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { ArrowLeft, Check, MapPin } from 'lucide-react';
+import { ArrowLeft, Check, MapPin, Calendar, Clock, Users } from 'lucide-react';
 import { ScrollArea } from "@/components/ui/scroll-area";
 import TravelerExperiencesSlideshow from '@/components/TravelerExperiencesSlideshow';
+import { Card } from '@/components/ui/card';
 
 const CountryDetail = () => {
   const { name } = useParams<{ name: string }>();
@@ -23,7 +24,7 @@ const CountryDetail = () => {
     window.scrollTo(0, 0);
   }, []);
   
-  // Fetch country package details
+  // Fetch all country packages
   const { 
     data: packages = [], 
     isLoading: isLoadingPackage,
@@ -40,7 +41,8 @@ const CountryDetail = () => {
     }
   });
   
-  const packageData = packages.find(pkg => pkg.name === decodedName);
+  // Filter packages for the selected country
+  const countryPackages = packages.filter(pkg => pkg.name === decodedName);
   
   // Fetch customer travel images for this country
   const { 
@@ -65,6 +67,11 @@ const CountryDetail = () => {
       currency: 'INR',
       maximumFractionDigits: 0,
     }).format(price);
+  };
+  
+  const getDuration = (index: number) => {
+    const durations = ["3 Nights / 4 Days", "5 Nights / 6 Days", "7 Nights / 8 Days", "4 Nights / 5 Days"];
+    return durations[index % durations.length];
   };
   
   const isLoading = isLoadingPackage || isLoadingImages;
@@ -112,55 +119,80 @@ const CountryDetail = () => {
             <div className="text-center py-12">
               <p className="text-lg">Loading package details...</p>
             </div>
-          ) : !packageData ? (
+          ) : countryPackages.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-lg text-gray-500">Package not found</p>
+              <p className="text-lg text-gray-500">No packages found for {decodedName}</p>
             </div>
           ) : (
             <div className="space-y-12">
-              {/* Country Package Details */}
-              <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
-                <div className="overflow-hidden rounded-xl shadow-lg">
-                  <img 
-                    src={packageData.image_path} 
-                    alt={packageData.name} 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                
-                <div className="space-y-6">
-                  <div className="flex items-center">
-                    <MapPin className="h-6 w-6 mr-2 text-zonekart-blue" />
-                    <h1 className="text-3xl font-bold">{packageData.name}</h1>
-                  </div>
-                  
-                  <div className="bg-zonekart-blue/10 px-5 py-4 rounded-lg">
-                    <p className="text-2xl font-bold text-zonekart-dark-blue">
-                      {formatPrice(packageData.price)}
-                    </p>
-                    <p className="text-gray-600">per person</p>
-                  </div>
-                  
-                  <div>
-                    <h2 className="text-xl font-semibold mb-3">Description</h2>
-                    <p className="text-gray-700 whitespace-pre-line">
-                      {packageData.description}
-                    </p>
-                  </div>
-                  
-                  <div>
-                    <h2 className="text-xl font-semibold mb-3">Package Inclusions</h2>
-                    <ScrollArea className="h-[200px] pr-4">
-                      <ul className="space-y-2">
-                        {packageData.inclusions.map((item, index) => (
-                          <li key={index} className="flex items-start">
-                            <Check className="h-5 w-5 mr-2 text-zonekart-teal flex-shrink-0 mt-0.5" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </ScrollArea>
-                  </div>
+              {/* Country Name Header */}
+              <div className="flex items-center mb-6">
+                <MapPin className="h-6 w-6 mr-2 text-zonekart-blue" />
+                <h1 className="text-3xl font-bold">{decodedName}</h1>
+              </div>
+              
+              {/* Country Packages List */}
+              <div className="mb-10">
+                <h2 className="text-2xl font-semibold mb-6">Available Packages</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {countryPackages.map((packageData, index) => (
+                    <Card key={packageData.id} className="overflow-hidden rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300 border-0">
+                      <div className="grid md:grid-cols-3 h-full">
+                        <div className="md:col-span-1">
+                          <img 
+                            src={packageData.image_path} 
+                            alt={packageData.name} 
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="p-4 md:col-span-2">
+                          <div className="flex justify-between items-start">
+                            <h3 className="text-xl font-bold mb-2">{packageData.name}</h3>
+                            <p className="text-lg font-bold text-zonekart-blue">
+                              {formatPrice(packageData.price)}
+                            </p>
+                          </div>
+                          
+                          <div className="space-y-2 mb-4 text-sm">
+                            <div className="flex items-center text-gray-600">
+                              <Clock className="h-4 w-4 mr-2 text-zonekart-blue" />
+                              <span>{getDuration(index)}</span>
+                            </div>
+                            
+                            <div className="flex items-center text-gray-600">
+                              <Users className="h-4 w-4 mr-2 text-zonekart-blue" />
+                              <span>Min {Math.floor(Math.random() * 3) + 2} travelers</span>
+                            </div>
+                          </div>
+                          
+                          <div className="mb-4 line-clamp-2">
+                            <p className="text-gray-600 text-sm">{packageData.description.substring(0, 120)}...</p>
+                          </div>
+                          
+                          <div className="flex flex-wrap gap-2 mb-3">
+                            {packageData.inclusions.slice(0, 3).map((inclusion, i) => (
+                              <span key={i} className="inline-flex items-center px-2 py-1 bg-gray-100 text-xs rounded">
+                                <Check className="h-3 w-3 mr-1 text-zonekart-teal" />
+                                {inclusion}
+                              </span>
+                            ))}
+                            {packageData.inclusions.length > 3 && (
+                              <span className="inline-flex items-center px-2 py-1 bg-gray-100 text-xs rounded">
+                                +{packageData.inclusions.length - 3} more
+                              </span>
+                            )}
+                          </div>
+                          
+                          <Button 
+                            className="w-full mt-2 bg-zonekart-blue hover:bg-zonekart-blue/90"
+                            onClick={() => navigate('/contact')}
+                          >
+                            Enquire Now
+                          </Button>
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
                 </div>
               </div>
               
