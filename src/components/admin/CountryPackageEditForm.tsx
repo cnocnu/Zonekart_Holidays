@@ -146,15 +146,21 @@ const CountryPackageEditForm: React.FC<CountryPackageEditFormProps> = ({
           
           <div className="space-y-2">
             <Label htmlFor="price">Price (INR)</Label>
-            <Input
-              id="price"
-              type="number"
-              min="1"
-              step="1"
-              value={price}
-              onChange={(e) => setPrice(Number(e.target.value))}
-              required
-            />
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <span className="text-gray-500">₹</span>
+              </div>
+              <Input
+                id="price"
+                type="number"
+                min="1"
+                step="1"
+                value={price}
+                onChange={(e) => setPrice(Number(e.target.value))}
+                className="pl-8"
+                required
+              />
+            </div>
           </div>
           
           <div className="space-y-2">

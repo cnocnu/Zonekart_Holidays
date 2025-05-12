@@ -181,22 +181,29 @@ const CountryPackageForm: React.FC<CountryPackageFormProps> = ({ onSuccess }) =>
           ))}
         </div>
 
-        {/* Price */}
+        {/* Price - Updated to INR */}
         <FormField
           control={form.control}
           name="price"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Price (USD)</FormLabel>
+              <FormLabel>Price (INR)</FormLabel>
               <FormControl>
-                <Input 
-                  type="number" 
-                  min="0" 
-                  step="1"
-                  {...field} 
-                  onChange={e => field.onChange(parseFloat(e.target.value) || 0)}
-                  value={field.value}
-                />
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <span className="text-gray-500">₹</span>
+                  </div>
+                  <Input 
+                    type="number" 
+                    min="0" 
+                    step="1"
+                    {...field} 
+                    onChange={e => field.onChange(parseFloat(e.target.value) || 0)}
+                    value={field.value}
+                    className="pl-8"
+                    placeholder="Enter price in INR"
+                  />
+                </div>
               </FormControl>
               <FormMessage />
             </FormItem>
