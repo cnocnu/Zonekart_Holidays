@@ -1,64 +1,200 @@
 
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { MapPin, Calendar, Search, Phone, LogIn } from "lucide-react";
+import { MapPin, Calendar, Search, Phone, LogIn, ChevronDown, Globe, Users, Star } from "lucide-react";
 import { Link } from "react-router-dom";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu";
+import { cn } from "@/lib/utils";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   
+  const destinations = [
+    { name: "Bali", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 15, rating: 4.8 },
+    { name: "Singapore", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 12, rating: 4.9 },
+    { name: "Thailand", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 18, rating: 4.7 },
+    { name: "Vietnam", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 10, rating: 4.6 },
+    { name: "Armenia", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 8, rating: 4.5 },
+  ];
+
+  const services = [
+    { name: "Custom Packages", description: "Tailored travel experiences just for you", icon: Users },
+    { name: "Group Tours", description: "Join fellow travelers on amazing adventures", icon: Globe },
+    { name: "Luxury Travel", description: "Premium experiences with world-class service", icon: Star },
+  ];
+  
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-sm">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-lg border-b border-gray-100">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
+          {/* Enhanced Logo */}
           <div className="flex items-center">
-            <a href="#" className="flex items-center">
-              <img 
-                src="/lovable-uploads/243208b5-9e0c-4eed-b874-d03fed7696f2.png" 
-                alt="Zonekart Holidays Logo" 
-                className="h-10 w-10 mr-2"
-              />
-              <span className="text-2xl font-bold text-zonekart-blue">Zone<span className="text-zonekart-orange">kart</span></span>
-              <span className="ml-2 text-sm text-zonekart-dark-gray font-medium">Holidays</span>
-            </a>
+            <Link to="/" className="flex items-center group">
+              <div className="relative">
+                <img 
+                  src="/lovable-uploads/243208b5-9e0c-4eed-b874-d03fed7696f2.png" 
+                  alt="Zonekart Holidays Logo" 
+                  className="h-10 w-10 mr-3 transition-transform duration-300 group-hover:scale-110"
+                />
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-r from-zonekart-coral to-zonekart-sunset rounded-full opacity-80 animate-pulse"></div>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-2xl font-bold bg-gradient-to-r from-zonekart-blue to-zonekart-teal bg-clip-text text-transparent">
+                  Zone<span className="bg-gradient-to-r from-zonekart-coral to-zonekart-sunset bg-clip-text text-transparent">kart</span>
+                </span>
+                <span className="text-xs text-zonekart-dark-gray font-medium -mt-1">Holidays</span>
+              </div>
+            </Link>
           </div>
           
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            <a href="#" className="text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium">Home</a>
-            <a href="#about" className="text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium">About</a>
-            <a href="#packages" className="text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium">Packages</a>
-            <a href="#testimonials" className="text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium">Testimonials</a>
-            <a href="#contact" className="text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium">Contact</a>
+          {/* Enhanced Desktop Navigation with Dropdown Menus */}
+          <nav className="hidden lg:flex items-center">
+            <NavigationMenu>
+              <NavigationMenuList className="space-x-2">
+                <NavigationMenuItem>
+                  <Link to="/" className="px-4 py-2 text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium rounded-lg hover:bg-zonekart-blue/5">
+                    Home
+                  </Link>
+                </NavigationMenuItem>
+                
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger className="px-4 py-2 text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium bg-transparent hover:bg-zonekart-blue/5">
+                    Destinations
+                  </NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <div className="grid gap-3 p-6 w-[600px] grid-cols-2">
+                      <div className="col-span-2 mb-4">
+                        <h3 className="text-lg font-semibold text-zonekart-dark-gray mb-2">Popular Destinations</h3>
+                        <p className="text-sm text-gray-600">Discover amazing places around the world</p>
+                      </div>
+                      {destinations.map((destination) => (
+                        <NavigationMenuLink key={destination.name} asChild>
+                          <Link
+                            to={`/country/${destination.name.toLowerCase()}`}
+                            className="block select-none space-y-1 rounded-lg p-3 leading-none no-underline outline-none transition-colors hover:bg-zonekart-light-blue/10 hover:text-zonekart-blue group"
+                          >
+                            <div className="flex items-center space-x-3">
+                              <div className="relative w-12 h-12 rounded-lg overflow-hidden">
+                                <img 
+                                  src={destination.image} 
+                                  alt={destination.name}
+                                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                />
+                              </div>
+                              <div className="flex-1">
+                                <div className="text-sm font-medium leading-none mb-1">{destination.name}</div>
+                                <div className="flex items-center space-x-2 text-xs text-gray-600">
+                                  <span>{destination.packages} packages</span>
+                                  <span>•</span>
+                                  <div className="flex items-center">
+                                    <Star className="h-3 w-3 text-yellow-400 fill-current mr-1" />
+                                    <span>{destination.rating}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </Link>
+                        </NavigationMenuLink>
+                      ))}
+                    </div>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger className="px-4 py-2 text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium bg-transparent hover:bg-zonekart-blue/5">
+                    Services
+                  </NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <div className="grid gap-3 p-6 w-[400px]">
+                      <div className="mb-4">
+                        <h3 className="text-lg font-semibold text-zonekart-dark-gray mb-2">Our Services</h3>
+                        <p className="text-sm text-gray-600">Everything you need for the perfect trip</p>
+                      </div>
+                      {services.map((service) => (
+                        <NavigationMenuLink key={service.name} asChild>
+                          <a
+                            href="#"
+                            className="block select-none space-y-1 rounded-lg p-3 leading-none no-underline outline-none transition-colors hover:bg-zonekart-light-blue/10 hover:text-zonekart-blue group"
+                          >
+                            <div className="flex items-start space-x-3">
+                              <div className="mt-1">
+                                <service.icon className="h-5 w-5 text-zonekart-coral" />
+                              </div>
+                              <div>
+                                <div className="text-sm font-medium leading-none mb-1">{service.name}</div>
+                                <p className="text-xs text-gray-600 leading-snug">{service.description}</p>
+                              </div>
+                            </div>
+                          </a>
+                        </NavigationMenuLink>
+                      ))}
+                    </div>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+                
+                <NavigationMenuItem>
+                  <Link to="#about" className="px-4 py-2 text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium rounded-lg hover:bg-zonekart-blue/5">
+                    About
+                  </Link>
+                </NavigationMenuItem>
+                
+                <NavigationMenuItem>
+                  <Link to="#testimonials" className="px-4 py-2 text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium rounded-lg hover:bg-zonekart-blue/5">
+                    Reviews
+                  </Link>
+                </NavigationMenuItem>
+                
+                <NavigationMenuItem>
+                  <Link to="/contact" className="px-4 py-2 text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium rounded-lg hover:bg-zonekart-blue/5">
+                    Contact
+                  </Link>
+                </NavigationMenuItem>
+              </NavigationMenuList>
+            </NavigationMenu>
           </nav>
           
-          {/* Call to action */}
-          <div className="hidden md:flex items-center space-x-4">
-            <a href="tel:09966865599" className="flex items-center text-zonekart-blue hover:text-zonekart-orange transition-colors">
-              <Phone className="mr-1 h-4 w-4" />
-              <span>099668 65599</span>
+          {/* Enhanced Call to action */}
+          <div className="hidden lg:flex items-center space-x-4">
+            <a href="tel:09966865599" className="flex items-center text-zonekart-blue hover:text-zonekart-coral transition-colors group">
+              <div className="p-2 rounded-full bg-zonekart-blue/10 group-hover:bg-zonekart-coral/10 transition-colors mr-2">
+                <Phone className="h-4 w-4" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs text-gray-500">Call us now</span>
+                <span className="text-sm font-semibold">099668 65599</span>
+              </div>
             </a>
-            <Button className="bg-zonekart-orange hover:bg-zonekart-orange/90 text-white">
-              <MapPin className="mr-2 h-4 w-4" /> Plan Your Trip
+            
+            <Button className="bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+              <MapPin className="mr-2 h-4 w-4" /> 
+              Plan Your Trip
             </Button>
+            
             <Link to="/admin/login">
-              <Button variant="outline" className="border-zonekart-blue text-zonekart-blue hover:bg-zonekart-blue/10">
-                <LogIn className="mr-2 h-4 w-4" /> Admin Login
+              <Button variant="outline" className="border-2 border-zonekart-blue/20 text-zonekart-blue hover:bg-zonekart-blue hover:text-white hover:border-zonekart-blue transition-all duration-300">
+                <LogIn className="mr-2 h-4 w-4" /> 
+                Admin
               </Button>
             </Link>
           </div>
           
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center">
-            <Link to="/admin/login" className="mr-4">
-              <Button variant="outline" size="sm" className="border-zonekart-blue text-zonekart-blue hover:bg-zonekart-blue/10">
+          {/* Enhanced Mobile menu button */}
+          <div className="lg:hidden flex items-center space-x-3">
+            <Link to="/admin/login">
+              <Button variant="outline" size="sm" className="border-zonekart-blue/20 text-zonekart-blue hover:bg-zonekart-blue/10">
                 <LogIn className="mr-1 h-3 w-3" /> Admin
               </Button>
             </Link>
             <button
               type="button"
-              className="inline-flex items-center justify-center p-2 rounded-md text-zonekart-dark-gray hover:text-zonekart-blue hover:bg-gray-100 focus:outline-none"
+              className="inline-flex items-center justify-center p-2 rounded-lg text-zonekart-dark-gray hover:text-zonekart-blue hover:bg-zonekart-blue/10 focus:outline-none transition-all duration-300"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               <svg className="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -73,47 +209,75 @@ const Navbar = () => {
         </div>
       </div>
       
-      {/* Mobile Navigation */}
+      {/* Enhanced Mobile Navigation */}
       {isMenuOpen && (
-        <div className="md:hidden">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white">
-            <a href="#" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">Home</a>
-            <a href="#about" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">About</a>
-            <a href="#packages" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">Packages</a>
-            <a href="#testimonials" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">Testimonials</a>
-            <a href="#contact" className="block px-3 py-2 rounded-md text-base font-medium text-zonekart-dark-gray hover:bg-gray-100">Contact</a>
-            <a href="tel:09966865599" className="flex items-center px-3 py-2 rounded-md text-base font-medium text-zonekart-blue">
-              <Phone className="mr-2 h-4 w-4" />
-              <span>099668 65599</span>
-            </a>
-            <Button className="w-full mt-3 bg-zonekart-orange hover:bg-zonekart-orange/90 text-white">
-              <MapPin className="mr-2 h-4 w-4" /> Plan Your Trip
-            </Button>
+        <div className="lg:hidden border-t border-gray-100 bg-white/95 backdrop-blur-md">
+          <div className="px-4 pt-4 pb-6 space-y-2">
+            <Link to="/" className="block px-4 py-3 rounded-lg text-base font-medium text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue transition-colors">
+              Home
+            </Link>
+            
+            <div className="space-y-1">
+              <div className="px-4 py-2 text-sm font-semibold text-zonekart-blue">Destinations</div>
+              {destinations.slice(0, 3).map((destination) => (
+                <Link 
+                  key={destination.name}
+                  to={`/country/${destination.name.toLowerCase()}`} 
+                  className="block px-6 py-2 rounded-lg text-sm text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue transition-colors"
+                >
+                  {destination.name}
+                </Link>
+              ))}
+            </div>
+            
+            <Link to="#about" className="block px-4 py-3 rounded-lg text-base font-medium text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue transition-colors">
+              About
+            </Link>
+            <Link to="#testimonials" className="block px-4 py-3 rounded-lg text-base font-medium text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue transition-colors">
+              Reviews
+            </Link>
+            <Link to="/contact" className="block px-4 py-3 rounded-lg text-base font-medium text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue transition-colors">
+              Contact
+            </Link>
+            
+            <div className="pt-4 border-t border-gray-100 space-y-3">
+              <a href="tel:09966865599" className="flex items-center px-4 py-3 rounded-lg text-zonekart-blue hover:bg-zonekart-blue/10 transition-colors">
+                <Phone className="mr-3 h-5 w-5" />
+                <div>
+                  <div className="text-sm font-semibold">099668 65599</div>
+                  <div className="text-xs text-gray-500">Call us now</div>
+                </div>
+              </a>
+              
+              <Button className="w-full bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white shadow-lg">
+                <MapPin className="mr-2 h-4 w-4" /> Plan Your Trip
+              </Button>
+            </div>
           </div>
         </div>
       )}
       
-      {/* Search bar */}
-      <div className="bg-zonekart-light-blue/10 py-3 border-t border-gray-200">
-        <div className="container mx-auto px-4">
+      {/* Enhanced Search bar */}
+      <div className="bg-gradient-to-r from-zonekart-light-blue/5 to-zonekart-teal/5 border-t border-gray-100">
+        <div className="container mx-auto px-4 py-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center space-x-2 flex-grow">
-              <div className="relative rounded-md shadow-sm flex-grow max-w-md">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Search className="h-4 w-4 text-gray-400" />
+            <div className="flex items-center space-x-3 flex-grow">
+              <div className="relative rounded-xl shadow-sm flex-grow max-w-md group">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <Search className="h-5 w-5 text-zonekart-blue" />
                 </div>
                 <input
                   type="text"
-                  className="form-input block w-full pl-10 sm:text-sm border-gray-200 rounded-md focus:ring-zonekart-blue focus:border-zonekart-blue"
+                  className="form-input block w-full pl-12 pr-4 py-3 text-sm border-2 border-gray-100 rounded-xl focus:ring-2 focus:ring-zonekart-blue/20 focus:border-zonekart-blue transition-all duration-300 bg-white/80 backdrop-blur-sm group-hover:border-zonekart-blue/30"
                   placeholder="Search destinations, packages..."
                 />
               </div>
             </div>
             
             <div className="flex flex-wrap items-center gap-4">
-              <div className="flex items-center space-x-2 text-sm">
-                <MapPin className="h-4 w-4 text-zonekart-blue" />
-                <select className="form-select border-0 bg-transparent focus:ring-0 py-0 pl-0 pr-7 text-sm focus:border-transparent">
+              <div className="flex items-center space-x-2 text-sm bg-white/60 backdrop-blur-sm rounded-lg px-3 py-2 border border-gray-100">
+                <MapPin className="h-4 w-4 text-zonekart-coral" />
+                <select className="form-select border-0 bg-transparent focus:ring-0 py-0 pl-0 pr-7 text-sm focus:border-transparent font-medium">
                   <option>All Destinations</option>
                   <option>Bali</option>
                   <option>Singapore</option>
@@ -123,9 +287,9 @@ const Navbar = () => {
                 </select>
               </div>
               
-              <div className="flex items-center space-x-2 text-sm">
-                <Calendar className="h-4 w-4 text-zonekart-blue" />
-                <select className="form-select border-0 bg-transparent focus:ring-0 py-0 pl-0 pr-7 text-sm focus:border-transparent">
+              <div className="flex items-center space-x-2 text-sm bg-white/60 backdrop-blur-sm rounded-lg px-3 py-2 border border-gray-100">
+                <Calendar className="h-4 w-4 text-zonekart-coral" />
+                <select className="form-select border-0 bg-transparent focus:ring-0 py-0 pl-0 pr-7 text-sm focus:border-transparent font-medium">
                   <option>Any Month</option>
                   <option>April - June 2025</option>
                   <option>July - September 2025</option>
