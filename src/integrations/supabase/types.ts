@@ -9,6 +9,106 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      comments: {
+        Row: {
+          author_id: string | null
+          content: string
+          created_at: string | null
+          id: string
+          sentiment_label: string | null
+          sentiment_score: number | null
+          updated_at: string | null
+          user_story_id: string | null
+        }
+        Insert: {
+          author_id?: string | null
+          content: string
+          created_at?: string | null
+          id?: string
+          sentiment_label?: string | null
+          sentiment_score?: number | null
+          updated_at?: string | null
+          user_story_id?: string | null
+        }
+        Update: {
+          author_id?: string | null
+          content?: string
+          created_at?: string | null
+          id?: string
+          sentiment_label?: string | null
+          sentiment_score?: number | null
+          updated_at?: string | null
+          user_story_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "persons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_user_story_id_fkey"
+            columns: ["user_story_id"]
+            isOneToOne: false
+            referencedRelation: "user_stories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      communications: {
+        Row: {
+          created_at: string | null
+          id: string
+          message_content: string
+          platform: string | null
+          receiver_id: string | null
+          sender_id: string | null
+          user_story_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          message_content: string
+          platform?: string | null
+          receiver_id?: string | null
+          sender_id?: string | null
+          user_story_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          message_content?: string
+          platform?: string | null
+          receiver_id?: string | null
+          sender_id?: string | null
+          user_story_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "communications_receiver_id_fkey"
+            columns: ["receiver_id"]
+            isOneToOne: false
+            referencedRelation: "persons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "communications_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "persons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "communications_user_story_id_fkey"
+            columns: ["user_story_id"]
+            isOneToOne: false
+            referencedRelation: "user_stories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       countries: {
         Row: {
           created_at: string
@@ -120,6 +220,220 @@ export type Database = {
         }
         Relationships: []
       }
+      persons: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          email: string | null
+          id: string
+          is_active: boolean | null
+          linkedin_url: string | null
+          name: string
+          role: string | null
+          team_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          is_active?: boolean | null
+          linkedin_url?: string | null
+          name: string
+          role?: string | null
+          team_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          is_active?: boolean | null
+          linkedin_url?: string | null
+          name?: string
+          role?: string | null
+          team_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      pull_request_changes: {
+        Row: {
+          change_type: string | null
+          created_at: string | null
+          file_path: string
+          id: string
+          lines_added: number | null
+          lines_deleted: number | null
+          pull_request_id: string | null
+        }
+        Insert: {
+          change_type?: string | null
+          created_at?: string | null
+          file_path: string
+          id?: string
+          lines_added?: number | null
+          lines_deleted?: number | null
+          pull_request_id?: string | null
+        }
+        Update: {
+          change_type?: string | null
+          created_at?: string | null
+          file_path?: string
+          id?: string
+          lines_added?: number | null
+          lines_deleted?: number | null
+          pull_request_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pull_request_changes_pull_request_id_fkey"
+            columns: ["pull_request_id"]
+            isOneToOne: false
+            referencedRelation: "pull_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pull_requests: {
+        Row: {
+          author_id: string | null
+          completed_date: string | null
+          created_at: string | null
+          created_date: string | null
+          description: string | null
+          files_changed: number | null
+          id: string
+          lines_added: number | null
+          lines_deleted: number | null
+          repository: string | null
+          source_branch: string | null
+          status: string | null
+          target_branch: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          author_id?: string | null
+          completed_date?: string | null
+          created_at?: string | null
+          created_date?: string | null
+          description?: string | null
+          files_changed?: number | null
+          id?: string
+          lines_added?: number | null
+          lines_deleted?: number | null
+          repository?: string | null
+          source_branch?: string | null
+          status?: string | null
+          target_branch?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          author_id?: string | null
+          completed_date?: string | null
+          created_at?: string | null
+          created_date?: string | null
+          description?: string | null
+          files_changed?: number | null
+          id?: string
+          lines_added?: number | null
+          lines_deleted?: number | null
+          repository?: string | null
+          source_branch?: string | null
+          status?: string | null
+          target_branch?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pull_requests_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "persons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sprints: {
+        Row: {
+          created_at: string | null
+          end_date: string
+          goal: string | null
+          id: string
+          name: string
+          start_date: string
+          status: string | null
+          team_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          end_date: string
+          goal?: string | null
+          id?: string
+          name: string
+          start_date: string
+          status?: string | null
+          team_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          end_date?: string
+          goal?: string | null
+          id?: string
+          name?: string
+          start_date?: string
+          status?: string | null
+          team_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      story_relations: {
+        Row: {
+          created_at: string | null
+          id: string
+          relation_type: string | null
+          source_story_id: string | null
+          target_story_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          relation_type?: string | null
+          source_story_id?: string | null
+          target_story_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          relation_type?: string | null
+          source_story_id?: string | null
+          target_story_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "story_relations_source_story_id_fkey"
+            columns: ["source_story_id"]
+            isOneToOne: false
+            referencedRelation: "user_stories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "story_relations_target_story_id_fkey"
+            columns: ["target_story_id"]
+            isOneToOne: false
+            referencedRelation: "user_stories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tour_packages: {
         Row: {
           created_at: string
@@ -161,6 +475,75 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      user_stories: {
+        Row: {
+          area_path: string | null
+          assigned_to: string | null
+          completed_date: string | null
+          created_at: string | null
+          created_date: string | null
+          description: string | null
+          id: string
+          iteration_path: string | null
+          priority: string | null
+          sprint_id: string | null
+          state: string | null
+          story_points: number | null
+          title: string
+          updated_at: string | null
+          work_item_type: string | null
+        }
+        Insert: {
+          area_path?: string | null
+          assigned_to?: string | null
+          completed_date?: string | null
+          created_at?: string | null
+          created_date?: string | null
+          description?: string | null
+          id?: string
+          iteration_path?: string | null
+          priority?: string | null
+          sprint_id?: string | null
+          state?: string | null
+          story_points?: number | null
+          title: string
+          updated_at?: string | null
+          work_item_type?: string | null
+        }
+        Update: {
+          area_path?: string | null
+          assigned_to?: string | null
+          completed_date?: string | null
+          created_at?: string | null
+          created_date?: string | null
+          description?: string | null
+          id?: string
+          iteration_path?: string | null
+          priority?: string | null
+          sprint_id?: string | null
+          state?: string | null
+          story_points?: number | null
+          title?: string
+          updated_at?: string | null
+          work_item_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_stories_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "persons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_stories_sprint_id_fkey"
+            columns: ["sprint_id"]
+            isOneToOne: false
+            referencedRelation: "sprints"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

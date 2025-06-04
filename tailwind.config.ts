@@ -64,14 +64,28 @@ export default {
 					ring: 'hsl(var(--sidebar-ring))'
 				},
                 zonekart: {
-                    blue: '#0EA5E9',
-                    'dark-blue': '#0284C7',
-                    teal: '#14B8A6',
-                    orange: '#F97316',
-                    yellow: '#FACC15',
-                    'light-blue': '#38BDF8',
-                    'light-gray': '#F1F5F9',
-                    'dark-gray': '#334155'
+                    // Enhanced primary colors - more vibrant and travel-focused
+                    blue: '#0078D4',        // Deeper, more vibrant blue
+                    'dark-blue': '#106EBE', // Richer dark blue
+                    teal: '#00A19C',        // More saturated teal
+                    
+                    // New warm accent colors for CTAs
+                    coral: '#FF6B6B',       // Warm coral for primary CTAs
+                    sunset: '#FF8E53',      // Sunset orange for secondary CTAs
+                    
+                    // Enhanced existing colors
+                    orange: '#FF7A00',      // Warmer orange
+                    yellow: '#FFD23F',      // Brighter yellow
+                    
+                    // New neutral variations
+                    'light-blue': '#4FC3F7', // Lighter, more vibrant
+                    'ocean-blue': '#0288D1',  // Ocean-inspired blue
+                    
+                    // Enhanced grays with warmer undertones
+                    'light-gray': '#F8FAFC',
+                    'warm-gray': '#F1F5F9',
+                    'dark-gray': '#2D3748',
+                    'charcoal': '#1A202C'
                 }
 			},
 			borderRadius: {
@@ -105,12 +119,20 @@ export default {
                     '100%': { transform: 'translateX(100%)' }
                 },
                 'fade-in': {
-                    '0%': { opacity: '0' },
-                    '100%': { opacity: '1' }
+                    '0%': { opacity: '0', transform: 'translateY(20px)' },
+                    '100%': { opacity: '1', transform: 'translateY(0)' }
                 },
                 'fade-out': {
                     '0%': { opacity: '1' },
                     '100%': { opacity: '0' }
+                },
+                'scale-in': {
+                    '0%': { opacity: '0', transform: 'scale(0.95)' },
+                    '100%': { opacity: '1', transform: 'scale(1)' }
+                },
+                'float': {
+                    '0%, 100%': { transform: 'translateY(0px)' },
+                    '50%': { transform: 'translateY(-10px)' }
                 }
 			},
 			animation: {
@@ -118,12 +140,28 @@ export default {
 				'accordion-up': 'accordion-up 0.2s ease-out',
                 'slide-in': 'slide-in 0.3s ease-out',
                 'slide-out': 'slide-out 0.3s ease-out',
-                'fade-in': 'fade-in 0.5s ease-out',
-                'fade-out': 'fade-out 0.5s ease-out'
+                'fade-in': 'fade-in 0.6s ease-out',
+                'fade-out': 'fade-out 0.5s ease-out',
+                'scale-in': 'scale-in 0.4s ease-out',
+                'float': 'float 3s ease-in-out infinite'
 			},
             fontFamily: {
-                sans: ['Roboto', 'sans-serif'],
-                heading: ['Montserrat', 'sans-serif']
+                sans: ['Inter', 'Roboto', 'sans-serif'], // More modern font stack
+                heading: ['Poppins', 'Montserrat', 'sans-serif'], // Better for travel branding
+                display: ['Playfair Display', 'serif'] // For elegant headings
+            },
+            fontSize: {
+                'xs': ['0.75rem', { lineHeight: '1rem' }],
+                'sm': ['0.875rem', { lineHeight: '1.25rem' }],
+                'base': ['1rem', { lineHeight: '1.5rem' }],
+                'lg': ['1.125rem', { lineHeight: '1.75rem' }],
+                'xl': ['1.25rem', { lineHeight: '1.75rem' }],
+                '2xl': ['1.5rem', { lineHeight: '2rem' }],
+                '3xl': ['1.875rem', { lineHeight: '2.25rem' }],
+                '4xl': ['2.25rem', { lineHeight: '2.5rem' }],
+                '5xl': ['3rem', { lineHeight: '1.2' }],
+                '6xl': ['3.75rem', { lineHeight: '1.1' }],
+                '7xl': ['4.5rem', { lineHeight: '1.1' }],
             }
 		}
 	},
