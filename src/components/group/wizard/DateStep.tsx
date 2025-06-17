@@ -10,17 +10,47 @@ interface DateStepProps {
 }
 
 const DateStep = ({ formData, updateFormData }: DateStepProps) => {
-  const months = [
-    { name: 'April 2025', temp: '28°C', season: 'Perfect weather', id: 'apr-2025' },
-    { name: 'May 2025', temp: '30°C', season: 'Peak season', id: 'may-2025' },
-    { name: 'June 2025', temp: '32°C', season: 'Summer vibes', id: 'jun-2025' },
-    { name: 'July 2025', temp: '31°C', season: 'Monsoon season', id: 'jul-2025' },
-    { name: 'August 2025', temp: '29°C', season: 'Rainy season', id: 'aug-2025' },
-    { name: 'September 2025', temp: '27°C', season: 'Pleasant weather', id: 'sep-2025' },
-    { name: 'October 2025', temp: '26°C', season: 'Best time to visit', id: 'oct-2025' },
-    { name: 'November 2025', temp: '24°C', season: 'Cool & comfortable', id: 'nov-2025' },
-    { name: 'December 2025', temp: '22°C', season: 'Holiday season', id: 'dec-2025' }
-  ];
+  // Generate months starting from current date
+  const generateMonths = () => {
+    const currentDate = new Date();
+    const months = [];
+    
+    // Weather data for different months (generalized for popular destinations)
+    const monthWeatherData = {
+      0: { temp: '22°C', season: 'Cool winter' },
+      1: { temp: '24°C', season: 'Pleasant weather' },
+      2: { temp: '26°C', season: 'Spring season' },
+      3: { temp: '28°C', season: 'Perfect weather' },
+      4: { temp: '30°C', season: 'Peak season' },
+      5: { temp: '32°C', season: 'Summer vibes' },
+      6: { temp: '31°C', season: 'Monsoon season' },
+      7: { temp: '29°C', season: 'Rainy season' },
+      8: { temp: '27°C', season: 'Pleasant weather' },
+      9: { temp: '26°C', season: 'Best time to visit' },
+      10: { temp: '24°C', season: 'Cool & comfortable' },
+      11: { temp: '22°C', season: 'Holiday season' }
+    };
+
+    for (let i = 0; i < 9; i++) {
+      const monthDate = new Date(currentDate);
+      monthDate.setMonth(monthDate.getMonth() + i);
+      
+      const monthName = monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const monthIndex = monthDate.getMonth();
+      const monthId = monthDate.getFullYear() + '-' + String(monthDate.getMonth() + 1).padStart(2, '0');
+      
+      months.push({
+        name: monthName,
+        temp: monthWeatherData[monthIndex].temp,
+        season: monthWeatherData[monthIndex].season,
+        id: monthId
+      });
+    }
+    
+    return months;
+  };
+
+  const months = generateMonths();
 
   const dates = [
     '15-18', '22-25', '29-02', '05-08', '12-15', '19-22', '26-29'
