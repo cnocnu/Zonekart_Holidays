@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, Search, Phone, LogIn, ChevronDown, Globe, Users, Star, MessageSquare, BookOpen, UsersRound } from "lucide-react";
@@ -13,11 +12,13 @@ import {
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
 import MyBooking from "./MyBooking";
+import OrganizeGroup from "./OrganizeGroup";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('destinations');
   
+
   const destinations = [
     { name: "Bali", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 15, rating: 4.8 },
     { name: "Singapore", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 12, rating: 4.9 },
@@ -49,10 +50,26 @@ const Navbar = () => {
       }
     }
   };
+
+  const getSearchPlaceholder = () => {
+    switch (activeTab) {
+      case 'destinations':
+        return 'Search destinations, packages...';
+      case 'testimonials':
+        return 'Search reviews, destinations...';
+      case 'booking':
+        return 'Search bookings...';
+      case 'group':
+        return 'Search group packages...';
+      default:
+        return 'Search destinations, packages...';
+    }
+  };
   
   return (
     <>
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-lg border-b border-gray-100">
+        
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-16">
             {/* Enhanced Logo */}
@@ -311,7 +328,7 @@ const Navbar = () => {
                     <input
                       type="text"
                       className="form-input block w-full pl-12 pr-4 py-3 text-sm border-2 border-gray-100 rounded-xl focus:ring-2 focus:ring-zonekart-blue/20 focus:border-zonekart-blue transition-all duration-300 bg-white/80 backdrop-blur-sm group-hover:border-zonekart-blue/30"
-                      placeholder="Search destinations, packages..."
+                      placeholder={getSearchPlaceholder()}
                     />
                   </div>
                 </div>
@@ -346,8 +363,9 @@ const Navbar = () => {
         </div>
       </header>
       
-      {/* Conditionally render My Booking section */}
+      {/* Conditionally render sections based on active tab */}
       {activeTab === 'booking' && <MyBooking />}
+      {activeTab === 'group' && <OrganizeGroup />}
     </>
   );
 };
