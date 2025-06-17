@@ -10,12 +10,12 @@ interface DestinationStepProps {
 
 const DestinationStep = ({ formData, updateFormData }: DestinationStepProps) => {
   const destinations = [
-    { name: "Bali", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", rating: 4.8, price: "₹35,000", popular: true },
-    { name: "Singapore", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", rating: 4.9, price: "₹42,000", popular: true },
-    { name: "Thailand", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", rating: 4.7, price: "₹28,000", popular: false },
-    { name: "Vietnam", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", rating: 4.6, price: "₹32,000", popular: false },
-    { name: "Armenia", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", rating: 4.5, price: "₹38,000", popular: false },
-    { name: "Dubai", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", rating: 4.8, price: "₹45,000", popular: true }
+    { name: "Bali", image: "https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=800&h=600&fit=crop", rating: 4.8, price: "₹35,000", popular: true },
+    { name: "Singapore", image: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&h=600&fit=crop", rating: 4.9, price: "₹42,000", popular: true },
+    { name: "Thailand", image: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=800&h=600&fit=crop", rating: 4.7, price: "₹28,000", popular: false },
+    { name: "Vietnam", image: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=800&h=600&fit=crop", rating: 4.6, price: "₹32,000", popular: false },
+    { name: "Armenia", image: "https://images.unsplash.com/photo-1574439513293-c5d0ba6b4a25?w=800&h=600&fit=crop", rating: 4.5, price: "₹38,000", popular: false },
+    { name: "Dubai", image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&h=600&fit=crop", rating: 4.8, price: "₹45,000", popular: true }
   ];
 
   return (

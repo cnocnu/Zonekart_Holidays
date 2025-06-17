@@ -63,10 +63,10 @@ const OrganizeGroup = () => {
   ];
 
   const groupGallery = [
-    { image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", title: "Corporate Retreat in Bali", count: "45 members" },
-    { image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", title: "Family Reunion Singapore", count: "32 members" },
-    { image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", title: "Friends Trip Thailand", count: "18 members" },
-    { image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", title: "Educational Tour Vietnam", count: "120 students" }
+    { image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&h=600&fit=crop", title: "Corporate Retreat in Bali", count: "45 members" },
+    { image: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&h=600&fit=crop", title: "Family Reunion Singapore", count: "32 members" },
+    { image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&h=600&fit=crop", title: "Friends Trip Thailand", count: "18 members" },
+    { image: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=800&h=600&fit=crop", title: "Educational Tour Vietnam", count: "120 students" }
   ];
 
   if (showWizard) {
@@ -79,7 +79,7 @@ const OrganizeGroup = () => {
       <div 
         className="relative h-[600px] bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/lovable-uploads/0897f73f-3f7d-42fd-b0ca-c004157adab8.png')`
+          backgroundImage: `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200&h=800&fit=crop')`
         }}
       >
         <div className="absolute inset-0 flex items-center justify-start px-4 md:px-16">
@@ -108,7 +108,7 @@ const OrganizeGroup = () => {
             {/* Left side - Image */}
             <div className="relative">
               <img
-                src="/lovable-uploads/6ab7908c-86d8-469c-9fea-ff0cabff2f62.png"
+                src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&h=600&fit=crop"
                 alt="Group Travel"
                 className="w-full h-[500px] object-cover rounded-lg shadow-lg"
               />
