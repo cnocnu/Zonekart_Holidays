@@ -1,7 +1,6 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { MapPin, Calendar, Search, Phone, LogIn, ChevronDown, Globe, Users, Star } from "lucide-react";
+import { MapPin, Calendar, Search, Phone, LogIn, ChevronDown, Globe, Users, Star, MessageSquare, BookOpen, UsersRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   NavigationMenu,
@@ -15,6 +14,7 @@ import { cn } from "@/lib/utils";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('destinations');
   
   const destinations = [
     { name: "Bali", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 15, rating: 4.8 },
@@ -29,6 +29,24 @@ const Navbar = () => {
     { name: "Group Tours", description: "Join fellow travelers on amazing adventures", icon: Globe },
     { name: "Luxury Travel", description: "Premium experiences with world-class service", icon: Star },
   ];
+
+  const tabs = [
+    { id: 'destinations', label: 'All Destinations', icon: MapPin },
+    { id: 'testimonials', label: 'Testimonials', icon: MessageSquare },
+    { id: 'booking', label: 'My Booking', icon: BookOpen },
+    { id: 'group', label: 'Organize a Group', icon: UsersRound },
+  ];
+
+  const handleTabClick = (tabId: string) => {
+    setActiveTab(tabId);
+    if (tabId === 'testimonials') {
+      // Scroll to testimonials section
+      const testimonialsSection = document.getElementById('testimonials');
+      if (testimonialsSection) {
+        testimonialsSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
   
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-lg border-b border-gray-100">
@@ -257,9 +275,29 @@ const Navbar = () => {
         </div>
       )}
       
-      {/* Enhanced Search bar */}
+      {/* Enhanced Search bar with new tabs */}
       <div className="bg-gradient-to-r from-zonekart-light-blue/5 to-zonekart-teal/5 border-t border-gray-100">
         <div className="container mx-auto px-4 py-4">
+          {/* Tab Navigation */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-4">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => handleTabClick(tab.id)}
+                className={cn(
+                  "flex items-center space-x-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300",
+                  activeTab === tab.id
+                    ? "bg-zonekart-blue text-white shadow-lg"
+                    : "bg-white/60 text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue"
+                )}
+              >
+                <tab.icon className="h-4 w-4" />
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Search and Filters */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center space-x-3 flex-grow">
               <div className="relative rounded-xl shadow-sm flex-grow max-w-md group">
@@ -269,35 +307,42 @@ const Navbar = () => {
                 <input
                   type="text"
                   className="form-input block w-full pl-12 pr-4 py-3 text-sm border-2 border-gray-100 rounded-xl focus:ring-2 focus:ring-zonekart-blue/20 focus:border-zonekart-blue transition-all duration-300 bg-white/80 backdrop-blur-sm group-hover:border-zonekart-blue/30"
-                  placeholder="Search destinations, packages..."
+                  placeholder={
+                    activeTab === 'destinations' ? "Search destinations, packages..." :
+                    activeTab === 'testimonials' ? "Search reviews..." :
+                    activeTab === 'booking' ? "Search my bookings..." :
+                    "Search group options..."
+                  }
                 />
               </div>
             </div>
             
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="flex items-center space-x-2 text-sm bg-white/60 backdrop-blur-sm rounded-lg px-3 py-2 border border-gray-100">
-                <MapPin className="h-4 w-4 text-zonekart-coral" />
-                <select className="form-select border-0 bg-transparent focus:ring-0 py-0 pl-0 pr-7 text-sm focus:border-transparent font-medium">
-                  <option>All Destinations</option>
-                  <option>Bali</option>
-                  <option>Singapore</option>
-                  <option>Thailand</option>
-                  <option>Vietnam</option>
-                  <option>Armenia</option>
-                </select>
+            {activeTab === 'destinations' && (
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center space-x-2 text-sm bg-white/60 backdrop-blur-sm rounded-lg px-3 py-2 border border-gray-100">
+                  <MapPin className="h-4 w-4 text-zonekart-coral" />
+                  <select className="form-select border-0 bg-transparent focus:ring-0 py-0 pl-0 pr-7 text-sm focus:border-transparent font-medium">
+                    <option>All Destinations</option>
+                    <option>Bali</option>
+                    <option>Singapore</option>
+                    <option>Thailand</option>
+                    <option>Vietnam</option>
+                    <option>Armenia</option>
+                  </select>
+                </div>
+                
+                <div className="flex items-center space-x-2 text-sm bg-white/60 backdrop-blur-sm rounded-lg px-3 py-2 border border-gray-100">
+                  <Calendar className="h-4 w-4 text-zonekart-coral" />
+                  <select className="form-select border-0 bg-transparent focus:ring-0 py-0 pl-0 pr-7 text-sm focus:border-transparent font-medium">
+                    <option>Any Month</option>
+                    <option>April - June 2025</option>
+                    <option>July - September 2025</option>
+                    <option>October - December 2025</option>
+                    <option>January - March 2026</option>
+                  </select>
+                </div>
               </div>
-              
-              <div className="flex items-center space-x-2 text-sm bg-white/60 backdrop-blur-sm rounded-lg px-3 py-2 border border-gray-100">
-                <Calendar className="h-4 w-4 text-zonekart-coral" />
-                <select className="form-select border-0 bg-transparent focus:ring-0 py-0 pl-0 pr-7 text-sm focus:border-transparent font-medium">
-                  <option>Any Month</option>
-                  <option>April - June 2025</option>
-                  <option>July - September 2025</option>
-                  <option>October - December 2025</option>
-                  <option>January - March 2026</option>
-                </select>
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
