@@ -1,8 +1,8 @@
 
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Building, Heart, GraduationCap, ArrowRight, Star, Calendar, MapPin, Phone, CheckCircle } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Users, Building, Heart, GraduationCap, ArrowRight, Star, CheckCircle, MapPin, Phone, HandHeart, DollarSign, Clock } from "lucide-react";
 import GroupBookingWizard from './group/GroupBookingWizard';
 
 const OrganizeGroup = () => {
@@ -11,54 +11,54 @@ const OrganizeGroup = () => {
   const groupTypes = [
     {
       id: 'corporate',
-      title: 'Company/Team Offsite',
-      description: 'Perfect for team building and corporate retreats',
+      title: 'Company or Team Offsite',
+      description: 'If you are looking for a company or team offsite from 20 people to even 1,000 people we have done it all.',
       icon: Building,
-      color: 'bg-blue-500'
     },
     {
       id: 'friends-family',
-      title: 'Friends & Family',
-      description: 'Create memories with your loved ones',
+      title: 'Friends and Family Groups',
+      description: 'If you are looking to travel as a group of friends and families exceeding 10 people or more we can curate your perfect holiday.',
       icon: Heart,
-      color: 'bg-red-500'
     },
     {
       id: 'community',
       title: 'Community Groups',
-      description: 'Clubs, societies, and community organizations',
+      description: 'If you are looking to organize a group for your community or association we undertake arrangements for special food and accommodation.',
       icon: Users,
-      color: 'bg-green-500'
     },
     {
       id: 'educational',
-      title: 'Educational Groups',
-      description: 'Schools, colleges, and educational institutions',
+      title: 'Education and Institutional Groups',
+      description: 'If you are an educational institution looking to organize group for students, we have special programs curated for their needs.',
       icon: GraduationCap,
-      color: 'bg-purple-500'
     }
   ];
 
   const benefits = [
     {
-      title: 'Curated Group Experiences',
-      description: 'Specially designed itineraries for group travel',
-      icon: Star
+      title: 'Curated for You',
+      description: 'We personalize the group as per your tastes, budget and needs any where around the world.',
+      icon: HandHeart,
+      color: 'text-blue-500'
     },
     {
-      title: 'Significant Group Savings',
-      description: 'Special rates and discounts for group bookings',
-      icon: CheckCircle
+      title: 'Savings',
+      description: 'We help you save money on flights, stay activities since we have our own offices in different destinations and teams on ground.',
+      icon: DollarSign,
+      color: 'text-yellow-500'
     },
     {
-      title: 'Handpicked Properties',
-      description: 'Carefully selected accommodations and venues',
-      icon: MapPin
+      title: 'Handpicked Products',
+      description: 'We work with handpicked hotels, attractions and restaurants to guarantee the right experience for your entire group.',
+      icon: MapPin,
+      color: 'text-orange-500'
     },
     {
-      title: '24/7 Support',
-      description: 'Round-the-clock assistance throughout your journey',
-      icon: Phone
+      title: '24x7 Service',
+      description: 'We have teams on ground who guarantee service delivery, be it airport assistance, guides, tour leaders, we make sure groups enjoy their holiday.',
+      icon: Clock,
+      color: 'text-teal-500'
     }
   ];
 
@@ -74,60 +74,95 @@ const OrganizeGroup = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-zonekart-light-blue/10 to-zonekart-teal/5 py-16 px-4">
-      <div className="container mx-auto max-w-6xl">
-        {/* Header & CTA */}
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">
-            Plan Your <span className="gradient-text">Group Getaway</span>
-          </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            Whether it's a corporate offsite, family reunion, or friends' adventure, we make group travel planning effortless and memorable.
-          </p>
-          <Button
-            onClick={() => setShowWizard(true)}
-            className="bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white text-lg px-8 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
-          >
-            <Users className="mr-2 h-5 w-5" />
-            Start Planning Now
-            <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
+    <div className="min-h-screen bg-white">
+      {/* Hero Section */}
+      <div 
+        className="relative h-[600px] bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('/lovable-uploads/0897f73f-3f7d-42fd-b0ca-c004157adab8.png')`
+        }}
+      >
+        <div className="absolute inset-0 flex items-center justify-start px-4 md:px-16">
+          <div className="text-white max-w-2xl">
+            <h1 className="text-4xl md:text-6xl font-bold mb-6">
+              Plan Your Group
+            </h1>
+            <p className="text-xl md:text-2xl mb-8 leading-relaxed">
+              Are you looking to plan your own private group holiday or offsite?
+            </p>
+            <Button
+              onClick={() => setShowWizard(true)}
+              className="bg-white text-gray-800 hover:bg-gray-100 text-lg px-8 py-4 rounded-md font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+            >
+              Plan Your Group Getaway
+            </Button>
+          </div>
         </div>
+      </div>
 
-        {/* Group Types */}
+      {/* Main Content */}
+      <div className="container mx-auto max-w-6xl py-16 px-4">
+        {/* Group Types Section */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-center mb-12">Choose Your Group Type</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {groupTypes.map((type) => (
-              <Card key={type.id} className="group hover:shadow-xl transition-all duration-300 cursor-pointer border-0 bg-white/80 backdrop-blur-sm">
-                <CardContent className="p-6 text-center">
-                  <div className={`w-16 h-16 ${type.color} rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                    <type.icon className="h-8 w-8 text-white" />
-                  </div>
-                  <h3 className="text-lg font-semibold mb-2">{type.title}</h3>
-                  <p className="text-gray-600 text-sm">{type.description}</p>
-                </CardContent>
-              </Card>
-            ))}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            {/* Left side - Image */}
+            <div className="relative">
+              <img
+                src="/lovable-uploads/6ab7908c-86d8-469c-9fea-ff0cabff2f62.png"
+                alt="Group Travel"
+                className="w-full h-[500px] object-cover rounded-lg shadow-lg"
+              />
+            </div>
+            
+            {/* Right side - Content */}
+            <div className="space-y-8">
+              <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-8">
+                Tailor Made Holidays for Your Group
+              </h2>
+              
+              {groupTypes.map((type) => (
+                <div key={type.id} className="space-y-3">
+                  <h3 className="text-xl font-semibold text-gray-800 flex items-center">
+                    <type.icon className="h-6 w-6 mr-3 text-zonekart-blue" />
+                    {type.title}
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed ml-9">
+                    {type.description}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Why Choose Us */}
+        {/* Why Choose Us Section */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-center mb-12">Why Choose Zonekart for Group Travel?</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <h2 className="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-12">
+            Why Choose Zonekart for your Group?
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {benefits.map((benefit, index) => (
-              <Card key={index} className="text-center border-0 bg-white/60 backdrop-blur-sm hover:bg-white/80 transition-all duration-300">
-                <CardContent className="p-6">
-                  <div className="w-12 h-12 bg-zonekart-blue/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <benefit.icon className="h-6 w-6 text-zonekart-blue" />
+              <Card key={index} className="text-center border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-gray-50">
+                <CardContent className="p-8">
+                  <div className={`w-16 h-16 mx-auto mb-6 flex items-center justify-center rounded-lg bg-white shadow-md`}>
+                    <benefit.icon className={`h-8 w-8 ${benefit.color}`} />
                   </div>
-                  <h3 className="text-lg font-semibold mb-2">{benefit.title}</h3>
-                  <p className="text-gray-600 text-sm">{benefit.description}</p>
+                  <h3 className="text-xl font-bold text-gray-800 mb-4">{benefit.title}</h3>
+                  <hr className="w-12 h-1 bg-gray-300 mx-auto mb-4" />
+                  <p className="text-gray-600 text-sm leading-relaxed">{benefit.description}</p>
                 </CardContent>
               </Card>
             ))}
           </div>
+        </div>
+
+        {/* Additional Content */}
+        <div className="text-center mb-16">
+          <p className="text-lg text-gray-700 max-w-4xl mx-auto leading-relaxed">
+            Let us help you plan the perfect group tour for your needs. We work with companies, education institutions, 
+            communities and friends & families to organize memorable group holidays. Our experienced team ensures every 
+            detail is taken care of, from accommodation and transportation to activities and dining.
+          </p>
         </div>
 
         {/* Social Proof Gallery */}
@@ -166,7 +201,7 @@ const OrganizeGroup = () => {
                 onClick={() => setShowWizard(true)}
                 className="bg-white text-zonekart-blue hover:bg-gray-100 text-lg px-8 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
               >
-                <Calendar className="mr-2 h-5 w-5" />
+                <Users className="mr-2 h-5 w-5" />
                 Get Started Today
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
