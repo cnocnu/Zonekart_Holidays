@@ -1,14 +1,15 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getGoogleReviews, formatGoogleReviews } from '@/services/reviewsService';
-import DesktopCarousel from './reviews/DesktopCarousel';
-import MobileCarousel from './reviews/MobileCarousel';
-import ReviewHeader from './reviews/ReviewHeader';
+import TestimonialCard from './reviews/TestimonialCard';
+import TestimonialsPagination from './reviews/TestimonialsPagination';
 import { useToast } from '@/hooks/use-toast';
 
 const Testimonials = () => {
   const { toast } = useToast();
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
   
   // Fetch reviews from Supabase with better error handling
   const { data: rawReviews = [], isLoading, error } = useQuery({
@@ -37,39 +38,111 @@ const Testimonials = () => {
   
   console.log('Formatted reviews in component:', formattedReviews); // Debug log
   
+  // Calculate pagination
+  const totalPages = Math.ceil(formattedReviews.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentReviews = formattedReviews.slice(startIndex, startIndex + itemsPerPage);
+  
   if (isLoading) {
     return (
-      <section id="testimonials" className="section-padding bg-zonekart-blue/5 py-16">
+      <section id="testimonials" className="section-padding bg-gradient-to-br from-blue-50/50 to-teal-50/50 py-20">
         <div className="container mx-auto text-center">
-          <p>Loading reviews...</p>
+          <div className="animate-pulse">
+            <div className="h-8 bg-gray-200 rounded w-1/3 mx-auto mb-4"></div>
+            <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto"></div>
+          </div>
         </div>
       </section>
     );
   }
   
   return (
-    <section id="testimonials" className="section-padding bg-zonekart-blue/5 py-16">
+    <section id="testimonials" className="section-padding bg-gradient-to-br from-blue-50/50 to-teal-50/50 py-20">
       <div className="container mx-auto">
-        <ReviewHeader reviewCount={formattedReviews.length} />
+        {/* Section Header */}
+        <div className="text-center mb-16">
+          <h2 className="text-4xl md:text-5xl font-bold mb-6">
+            <span className="bg-gradient-to-r from-zonekart-blue via-zonekart-teal to-zonekart-ocean-blue bg-clip-text text-transparent">
+              Our Ratings & Reviews
+            </span>
+          </h2>
+          <div className="flex justify-center items-center gap-3 mb-4">
+            <div className="flex items-center">
+              {[...Array(5)].map((_, i) => (
+                <svg key={i} className="w-7 h-7 text-yellow-400 fill-current" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                </svg>
+              ))}
+            </div>
+            <span className="text-3xl font-bold text-zonekart-blue">5.0</span>
+            <span className="text-gray-600 text-lg">• Google Reviews</span>
+          </div>
+          <p className="text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
+            Discover what our travelers say about their amazing journeys with Zonekart Holidays. 
+            Based on <span className="font-semibold text-zonekart-blue">{formattedReviews.length} genuine reviews</span> from our happy customers.
+          </p>
+        </div>
         
         {formattedReviews.length === 0 ? (
-          <div className="text-center py-8">
-            <p className="text-lg text-gray-600">No reviews available in our database. Please add some reviews in Supabase.</p>
+          <div className="text-center py-16">
+            <div className="bg-white rounded-xl shadow-lg p-12 max-w-md mx-auto">
+              <div className="w-16 h-16 bg-zonekart-blue/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-zonekart-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-gray-800 mb-2">No Reviews Yet</h3>
+              <p className="text-gray-600">We're working on loading amazing customer reviews. Please check back soon!</p>
+            </div>
           </div>
         ) : (
           <>
-            {/* Desktop Carousel */}
-            <DesktopCarousel reviews={formattedReviews} />
+            {/* Pagination Controls - Top */}
+            {totalPages > 1 && (
+              <TestimonialsPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+                className="mb-12"
+              />
+            )}
             
-            {/* Mobile Carousel */}
-            <MobileCarousel reviews={formattedReviews} />
+            {/* Reviews Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+              {currentReviews.map((review) => (
+                <TestimonialCard key={review.id} review={review} />
+              ))}
+            </div>
+            
+            {/* Pagination Controls - Bottom */}
+            {totalPages > 1 && (
+              <TestimonialsPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+                className="mt-8"
+              />
+            )}
           </>
         )}
 
-        <div className="mt-10 text-center">
-          <p className="text-lg font-semibold text-zonekart-blue">
-            1ST FLOOR, NCS MULTIPLEX, RTC Complex Area, Balaji Nagar, Vizianagaram, Andhra Pradesh 535003, India
-          </p>
+        {/* Company Address */}
+        <div className="mt-16 text-center">
+          <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20 max-w-4xl mx-auto">
+            <div className="flex items-center justify-center mb-4">
+              <div className="w-12 h-12 bg-zonekart-coral/10 rounded-full flex items-center justify-center mr-4">
+                <svg className="w-6 h-6 text-zonekart-coral" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-zonekart-dark-gray">Visit Our Office</h3>
+            </div>
+            <p className="text-lg text-zonekart-blue font-medium leading-relaxed">
+              1ST FLOOR, NCS MULTIPLEX, RTC Complex Area, Balaji Nagar<br />
+              Vizianagaram, Andhra Pradesh 535003, India
+            </p>
+          </div>
         </div>
       </div>
     </section>
