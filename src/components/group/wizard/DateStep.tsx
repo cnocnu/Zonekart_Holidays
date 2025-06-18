@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,7 +34,7 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
       11: { temp: '22°C', season: 'Holiday season' }
     };
 
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 12; i++) {
       const monthDate = new Date(currentDate);
       monthDate.setMonth(monthDate.getMonth() + i);
       
