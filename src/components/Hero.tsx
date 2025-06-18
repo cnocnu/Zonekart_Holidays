@@ -1,7 +1,7 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { MapPin, Star, Users, Calendar } from 'lucide-react';
-import HeroSearchBar from './HeroSearchBar';
 
 const slides = [
   {
@@ -94,7 +94,7 @@ const Hero = () => {
             
             {/* Main content */}
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <div className="text-center text-white px-6 max-w-5xl mb-8">
+              <div className="text-center text-white px-6 max-w-5xl">
                 {/* Main title */}
                 <h1 className={`text-4xl md:text-6xl lg:text-7xl font-display font-bold mb-6 transform transition-all duration-700 delay-500 ${
                   isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
@@ -108,13 +108,6 @@ const Hero = () => {
                 } drop-shadow-lg font-light leading-relaxed`}>
                   {slide.subtitle}
                 </p>
-              </div>
-
-              {/* Search Bar */}
-              <div className={`w-full max-w-6xl px-4 transform transition-all duration-700 delay-900 ${
-                isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-              }`}>
-                <HeroSearchBar />
               </div>
             </div>
           </div>
