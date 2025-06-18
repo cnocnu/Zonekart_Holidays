@@ -1,5 +1,6 @@
 
-import React, { useState } from 'react';
+
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, Search, Phone, LogIn, ChevronDown, Globe, Users, Star, MessageSquare, BookOpen, UsersRound } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -13,20 +14,32 @@ import { cn } from "@/lib/utils";
 import MyBooking from "./MyBooking";
 import OrganizeGroup from "./OrganizeGroup";
 import BookWithExpert from "./BookWithExpert";
+import { getCountryPackages } from "@/services/countryPackageService";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('destinations');
   const [selectedDestination, setSelectedDestination] = useState('all');
-  
+  const [countries, setCountries] = useState<string[]>([]);
+  const [isLoadingCountries, setIsLoadingCountries] = useState(false);
 
-  const destinations = [
-    { name: "Bali", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 15, rating: 4.8 },
-    { name: "Singapore", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 12, rating: 4.9 },
-    { name: "Thailand", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 18, rating: 4.7 },
-    { name: "Vietnam", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 10, rating: 4.6 },
-    { name: "Armenia", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 8, rating: 4.5 },
-  ];
+  // Fetch countries from database
+  useEffect(() => {
+    const fetchCountries = async () => {
+      setIsLoadingCountries(true);
+      try {
+        const countryPackages = await getCountryPackages();
+        const uniqueCountries = [...new Set(countryPackages.map(pkg => pkg.name))];
+        setCountries(uniqueCountries);
+      } catch (error) {
+        console.error('Error fetching countries:', error);
+      } finally {
+        setIsLoadingCountries(false);
+      }
+    };
+
+    fetchCountries();
+  }, []);
 
   const tabs = [
     { id: 'destinations', label: 'All Destinations', icon: MapPin },
@@ -87,43 +100,62 @@ const Navbar = () => {
             {/* Navigation Tabs - Desktop */}
             <div className="hidden lg:flex items-center space-x-6">
               {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => handleTabClick(tab.id)}
-                  className={cn(
-                    "flex items-center space-x-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300",
-                    activeTab === tab.id
-                      ? "bg-zonekart-blue text-white shadow-lg"
-                      : "text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue"
-                  )}
-                >
-                  <tab.icon className="h-4 w-4" />
-                  <span>{tab.id === 'destinations' ? getDestinationDisplayName() : tab.label}</span>
-                  {tab.id === 'destinations' && (
+                <div key={tab.id}>
+                  {tab.id === 'destinations' ? (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <ChevronDown className="h-4 w-4 ml-1" />
+                        <button
+                          className={cn(
+                            "flex items-center space-x-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300",
+                            activeTab === tab.id
+                              ? "bg-zonekart-blue text-white shadow-lg"
+                              : "text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue"
+                          )}
+                        >
+                          <tab.icon className="h-4 w-4" />
+                          <span>{getDestinationDisplayName()}</span>
+                          <ChevronDown className="h-4 w-4 ml-1" />
+                        </button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent className="bg-white border border-gray-200 shadow-lg rounded-lg z-50">
+                      <DropdownMenuContent className="bg-white border border-gray-200 shadow-lg rounded-lg z-50 min-w-[200px]">
                         <DropdownMenuItem 
                           onClick={() => handleDestinationSelect('all')}
                           className="hover:bg-zonekart-blue/10 cursor-pointer"
                         >
                           All Destinations
                         </DropdownMenuItem>
-                        {destinations.map((destination) => (
-                          <DropdownMenuItem 
-                            key={destination.name}
-                            onClick={() => handleDestinationSelect(destination.name)}
-                            className="hover:bg-zonekart-blue/10 cursor-pointer"
-                          >
-                            {destination.name}
+                        {isLoadingCountries ? (
+                          <DropdownMenuItem className="text-gray-500 cursor-default">
+                            Loading countries...
                           </DropdownMenuItem>
-                        ))}
+                        ) : (
+                          countries.map((country) => (
+                            <DropdownMenuItem 
+                              key={country}
+                              onClick={() => handleDestinationSelect(country)}
+                              className="hover:bg-zonekart-blue/10 cursor-pointer"
+                            >
+                              {country}
+                            </DropdownMenuItem>
+                          ))
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
+                  ) : (
+                    <button
+                      onClick={() => handleTabClick(tab.id)}
+                      className={cn(
+                        "flex items-center space-x-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300",
+                        activeTab === tab.id
+                          ? "bg-zonekart-blue text-white shadow-lg"
+                          : "text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue"
+                      )}
+                    >
+                      <tab.icon className="h-4 w-4" />
+                      <span>{tab.label}</span>
+                    </button>
                   )}
-                </button>
+                </div>
               ))}
             </div>
             
@@ -170,19 +202,75 @@ const Navbar = () => {
               {/* Mobile Tab Navigation */}
               <div className="space-y-2 mb-4">
                 {tabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => handleTabClick(tab.id)}
-                    className={cn(
-                      "w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300",
-                      activeTab === tab.id
-                        ? "bg-zonekart-blue text-white shadow-lg"
-                        : "text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue"
+                  <div key={tab.id}>
+                    {tab.id === 'destinations' ? (
+                      <div>
+                        <button
+                          onClick={() => handleTabClick(tab.id)}
+                          className={cn(
+                            "w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300",
+                            activeTab === tab.id
+                              ? "bg-zonekart-blue text-white shadow-lg"
+                              : "text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue"
+                          )}
+                        >
+                          <div className="flex items-center space-x-3">
+                            <tab.icon className="h-4 w-4" />
+                            <span>{getDestinationDisplayName()}</span>
+                          </div>
+                          <ChevronDown className="h-4 w-4" />
+                        </button>
+                        {activeTab === 'destinations' && (
+                          <div className="mt-2 ml-4 space-y-1">
+                            <button
+                              onClick={() => handleDestinationSelect('all')}
+                              className={cn(
+                                "w-full text-left px-4 py-2 rounded-lg text-sm transition-all duration-300",
+                                selectedDestination === 'all'
+                                  ? "bg-zonekart-blue/20 text-zonekart-blue"
+                                  : "text-zonekart-dark-gray hover:bg-zonekart-blue/10"
+                              )}
+                            >
+                              All Destinations
+                            </button>
+                            {isLoadingCountries ? (
+                              <div className="px-4 py-2 text-sm text-gray-500">
+                                Loading countries...
+                              </div>
+                            ) : (
+                              countries.map((country) => (
+                                <button
+                                  key={country}
+                                  onClick={() => handleDestinationSelect(country)}
+                                  className={cn(
+                                    "w-full text-left px-4 py-2 rounded-lg text-sm transition-all duration-300",
+                                    selectedDestination === country
+                                      ? "bg-zonekart-blue/20 text-zonekart-blue"
+                                      : "text-zonekart-dark-gray hover:bg-zonekart-blue/10"
+                                  )}
+                                >
+                                  {country}
+                                </button>
+                              ))
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => handleTabClick(tab.id)}
+                        className={cn(
+                          "w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300",
+                          activeTab === tab.id
+                            ? "bg-zonekart-blue text-white shadow-lg"
+                            : "text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue"
+                        )}
+                      >
+                        <tab.icon className="h-4 w-4" />
+                        <span>{tab.label}</span>
+                      </button>
                     )}
-                  >
-                    <tab.icon className="h-4 w-4" />
-                    <span>{tab.id === 'destinations' ? getDestinationDisplayName() : tab.label}</span>
-                  </button>
+                  </div>
                 ))}
               </div>
               
@@ -202,3 +290,4 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
