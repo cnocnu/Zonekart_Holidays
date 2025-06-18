@@ -1,13 +1,13 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { MapPin, Star, Users, Calendar } from 'lucide-react';
+import HeroSearchBar from './HeroSearchBar';
 
 const slides = [
   {
     image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4",
-    title: "Discover Paradise in Bali",
-    subtitle: "White sand beaches, lush landscapes, and vibrant culture",
+    title: "Book Your Perfect Holiday",
+    subtitle: "Choose trips from our collection and plan your perfect trip",
     destination: "Bali, Indonesia",
     rating: 4.8,
     experiences: "1,200+ Experiences"
@@ -93,23 +93,8 @@ const Hero = () => {
             <div className="absolute inset-0 bg-gradient-to-br from-black/50 via-black/30 to-black/60"></div>
             
             {/* Main content */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-center text-white px-6 max-w-5xl">
-                {/* Destination badge */}
-                <div className={`mb-6 inline-block transform transition-all duration-700 delay-300 ${
-                  isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-                }`}>
-                  <div className="travel-badge">
-                    <Star className="h-4 w-4 mr-2 text-yellow-300 fill-current" />
-                    FEATURED DESTINATION
-                    <div className="ml-3 flex items-center">
-                      <span className="text-yellow-300 mr-1">{slide.rating}</span>
-                      <Users className="h-3 w-3 ml-2 mr-1" />
-                      <span className="text-xs">{slide.experiences}</span>
-                    </div>
-                  </div>
-                </div>
-
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <div className="text-center text-white px-6 max-w-5xl mb-8">
                 {/* Main title */}
                 <h1 className={`text-4xl md:text-6xl lg:text-7xl font-display font-bold mb-6 transform transition-all duration-700 delay-500 ${
                   isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
@@ -123,59 +108,13 @@ const Hero = () => {
                 } drop-shadow-lg font-light leading-relaxed`}>
                   {slide.subtitle}
                 </p>
+              </div>
 
-                {/* Location info */}
-                <div className={`flex justify-center items-center mb-10 transform transition-all duration-700 delay-900 ${
-                  isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-                }`}>
-                  <div className="glass-effect px-6 py-3">
-                    <div className="flex items-center text-white">
-                      <MapPin className="h-5 w-5 mr-2 text-zonekart-coral" />
-                      <span className="font-medium text-lg">{slide.destination}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Action buttons */}
-                <div className={`flex flex-col sm:flex-row gap-4 justify-center transform transition-all duration-700 delay-1100 ${
-                  isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-                }`}>
-                  <Button className="btn-primary text-lg py-4 px-10 h-auto">
-                    <Calendar className="h-5 w-5 mr-2" />
-                    Explore Packages
-                  </Button>
-                  <Button className="btn-secondary text-lg py-4 px-10 h-auto">
-                    <MapPin className="h-5 w-5 mr-2" />
-                    Learn More
-                  </Button>
-                </div>
-
-                {/* Trust indicators */}
-                <div className={`mt-12 flex justify-center space-x-8 text-sm transform transition-all duration-700 delay-1300 ${
-                  isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-                }`}>
-                  <div className="glass-effect px-4 py-2">
-                    <div className="text-white/90">
-                      <span className="font-bold text-lg">50K+</span>
-                      <br />
-                      <span className="text-xs">Happy Travelers</span>
-                    </div>
-                  </div>
-                  <div className="glass-effect px-4 py-2">
-                    <div className="text-white/90">
-                      <span className="font-bold text-lg">4.8★</span>
-                      <br />
-                      <span className="text-xs">Average Rating</span>
-                    </div>
-                  </div>
-                  <div className="glass-effect px-4 py-2">
-                    <div className="text-white/90">
-                      <span className="font-bold text-lg">24/7</span>
-                      <br />
-                      <span className="text-xs">Support</span>
-                    </div>
-                  </div>
-                </div>
+              {/* Search Bar */}
+              <div className={`w-full max-w-6xl px-4 transform transition-all duration-700 delay-900 ${
+                isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
+              }`}>
+                <HeroSearchBar />
               </div>
             </div>
           </div>

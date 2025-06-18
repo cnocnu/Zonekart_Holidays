@@ -1,0 +1,145 @@
+
+import React, { useState } from 'react';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Calendar, MapPin, Users, Clock } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { format } from "date-fns";
+
+const HeroSearchBar = () => {
+  const [leavingFrom, setLeavingFrom] = useState('');
+  const [destination, setDestination] = useState('');
+  const [departureDate, setDepartureDate] = useState<Date>();
+  const [duration, setDuration] = useState('');
+  const [travelers, setTravelers] = useState('');
+
+  const handleSearch = () => {
+    console.log('Search params:', {
+      leavingFrom,
+      destination,
+      departureDate,
+      duration,
+      travelers
+    });
+    // Handle search logic here
+  };
+
+  return (
+    <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-6 mx-4 max-w-6xl">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+        {/* Leaving From */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700 flex items-center">
+            <MapPin className="h-4 w-4 mr-1 text-zonekart-blue" />
+            Leaving From
+          </label>
+          <Input
+            placeholder="City name"
+            value={leavingFrom}
+            onChange={(e) => setLeavingFrom(e.target.value)}
+            className="border-gray-200 focus:border-zonekart-blue"
+          />
+        </div>
+
+        {/* Destination */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700 flex items-center">
+            <MapPin className="h-4 w-4 mr-1 text-zonekart-coral" />
+            Destination
+          </label>
+          <Input
+            placeholder="Destination name"
+            value={destination}
+            onChange={(e) => setDestination(e.target.value)}
+            className="border-gray-200 focus:border-zonekart-blue"
+          />
+        </div>
+
+        {/* Leaving on */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700 flex items-center">
+            <Calendar className="h-4 w-4 mr-1 text-zonekart-blue" />
+            Leaving on
+          </label>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className="w-full justify-start text-left font-normal border-gray-200 focus:border-zonekart-blue"
+              >
+                <Calendar className="mr-2 h-4 w-4" />
+                {departureDate ? format(departureDate, "dd MMM yyyy") : "Select date"}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <CalendarComponent
+                mode="single"
+                selected={departureDate}
+                onSelect={setDepartureDate}
+                disabled={(date) => date < new Date()}
+                initialFocus
+              />
+            </PopoverContent>
+          </Popover>
+        </div>
+
+        {/* Duration */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700 flex items-center">
+            <Clock className="h-4 w-4 mr-1 text-zonekart-blue" />
+            Duration
+          </label>
+          <select
+            value={duration}
+            onChange={(e) => setDuration(e.target.value)}
+            className="w-full h-10 px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-zonekart-blue/20 focus:border-zonekart-blue"
+          >
+            <option value="">Select duration</option>
+            <option value="2-3 nights">2 - 3 nights</option>
+            <option value="4-5 nights">4 - 5 nights</option>
+            <option value="5-6 nights">5 - 6 nights</option>
+            <option value="6-7 nights">6 - 7 nights</option>
+            <option value="1 week">1 week</option>
+            <option value="2 weeks">2 weeks</option>
+            <option value="3+ weeks">3+ weeks</option>
+          </select>
+        </div>
+
+        {/* Number of Travelers */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700 flex items-center">
+            <Users className="h-4 w-4 mr-1 text-zonekart-blue" />
+            Number of Travelers
+          </label>
+          <select
+            value={travelers}
+            onChange={(e) => setTravelers(e.target.value)}
+            className="w-full h-10 px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-zonekart-blue/20 focus:border-zonekart-blue"
+          >
+            <option value="">Select travelers</option>
+            <option value="1 room, 1 adult">1 room, 1 adult</option>
+            <option value="1 room, 2 adults">1 room, 2 adults</option>
+            <option value="1 room, 3 adults">1 room, 3 adults</option>
+            <option value="1 room, 4 adults">1 room, 4 adults</option>
+            <option value="2 rooms, 2 adults">2 rooms, 2 adults</option>
+            <option value="2 rooms, 4 adults">2 rooms, 4 adults</option>
+            <option value="3+ rooms">3+ rooms</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Search Button */}
+      <div className="mt-6 flex justify-center">
+        <Button
+          onClick={handleSearch}
+          className="bg-red-600 hover:bg-red-700 text-white px-12 py-3 text-lg font-medium rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
+        >
+          Search
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default HeroSearchBar;
