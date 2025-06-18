@@ -102,12 +102,55 @@ const Navbar = () => {
                 </div>
               </Link>
             </div>
+
+            {/* Navigation Tabs - Desktop */}
+            <div className="hidden lg:flex items-center space-x-6">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => handleTabClick(tab.id)}
+                  className={cn(
+                    "flex items-center space-x-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300",
+                    activeTab === tab.id
+                      ? "bg-zonekart-blue text-white shadow-lg"
+                      : "text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue"
+                  )}
+                >
+                  <tab.icon className="h-4 w-4" />
+                  <span>{tab.id === 'destinations' ? getDestinationDisplayName() : tab.label}</span>
+                  {tab.id === 'destinations' && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <ChevronDown className="h-4 w-4 ml-1" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="bg-white border border-gray-200 shadow-lg rounded-lg z-50">
+                        <DropdownMenuItem 
+                          onClick={() => handleDestinationSelect('all')}
+                          className="hover:bg-zonekart-blue/10 cursor-pointer"
+                        >
+                          All Destinations
+                        </DropdownMenuItem>
+                        {destinations.map((destination) => (
+                          <DropdownMenuItem 
+                            key={destination.name}
+                            onClick={() => handleDestinationSelect(destination.name)}
+                            className="hover:bg-zonekart-blue/10 cursor-pointer"
+                          >
+                            {destination.name}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                </button>
+              ))}
+            </div>
             
             {/* Enhanced Call to action */}
             <div className="hidden lg:flex items-center space-x-4">
               <Button className="bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
                 <MapPin className="mr-2 h-4 w-4" /> 
-                Plan Your Trip
+                Book with Expert
               </Button>
               
               <Link to="/admin/login">
@@ -146,63 +189,39 @@ const Navbar = () => {
         {isMenuOpen && (
           <div className="lg:hidden border-t border-gray-100 bg-white/95 backdrop-blur-md">
             <div className="px-4 pt-4 pb-6 space-y-2">
+              {/* Mobile Tab Navigation */}
+              <div className="space-y-2 mb-4">
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => handleTabClick(tab.id)}
+                    className={cn(
+                      "w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300",
+                      activeTab === tab.id
+                        ? "bg-zonekart-blue text-white shadow-lg"
+                        : "text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue"
+                    )}
+                  >
+                    <tab.icon className="h-4 w-4" />
+                    <span>{tab.id === 'destinations' ? getDestinationDisplayName() : tab.label}</span>
+                  </button>
+                ))}
+              </div>
+              
               <div className="pt-4 border-t border-gray-100 space-y-3">
                 <Button className="w-full bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white shadow-lg">
-                  <MapPin className="mr-2 h-4 w-4" /> Plan Your Trip
+                  <MapPin className="mr-2 h-4 w-4" /> Book with Expert
                 </Button>
               </div>
             </div>
           </div>
         )}
         
-        {/* Enhanced Search bar with simplified tabs and destination dropdown */}
-        <div className="bg-gradient-to-r from-zonekart-light-blue/5 to-zonekart-teal/5 border-t border-gray-100">
-          <div className="container mx-auto px-4 py-4">
-            {/* Tab Navigation */}
-            <div className="flex flex-wrap items-center justify-center gap-2 mb-4">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => handleTabClick(tab.id)}
-                  className={cn(
-                    "flex items-center space-x-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300",
-                    activeTab === tab.id
-                      ? "bg-zonekart-blue text-white shadow-lg"
-                      : "bg-white/60 text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue"
-                  )}
-                >
-                  <tab.icon className="h-4 w-4" />
-                  <span>{tab.id === 'destinations' ? getDestinationDisplayName() : tab.label}</span>
-                  {tab.id === 'destinations' && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <ChevronDown className="h-4 w-4 ml-1" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent className="bg-white border border-gray-200 shadow-lg rounded-lg z-50">
-                        <DropdownMenuItem 
-                          onClick={() => handleDestinationSelect('all')}
-                          className="hover:bg-zonekart-blue/10 cursor-pointer"
-                        >
-                          All Destinations
-                        </DropdownMenuItem>
-                        {destinations.map((destination) => (
-                          <DropdownMenuItem 
-                            key={destination.name}
-                            onClick={() => handleDestinationSelect(destination.name)}
-                            className="hover:bg-zonekart-blue/10 cursor-pointer"
-                          >
-                            {destination.name}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  )}
-                </button>
-              ))}
-            </div>
-
-            {/* Search and Filters - show for destinations tab */}
-            {activeTab === 'destinations' && (
+        {/* Enhanced Search bar - only show for destinations tab */}
+        {activeTab === 'destinations' && (
+          <div className="bg-gradient-to-r from-zonekart-light-blue/5 to-zonekart-teal/5 border-t border-gray-100">
+            <div className="container mx-auto px-4 py-4">
+              {/* Search and Filters */}
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center space-x-3 flex-grow">
                   <div className="relative rounded-xl shadow-sm flex-grow max-w-md group">
@@ -230,9 +249,9 @@ const Navbar = () => {
                   </div>
                 </div>
               </div>
-            )}
+            </div>
           </div>
-        </div>
+        )}
       </header>
       
       {/* Conditionally render sections based on active tab */}
