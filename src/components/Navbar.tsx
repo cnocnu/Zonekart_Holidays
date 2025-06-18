@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, Search, Phone, LogIn, ChevronDown, Globe, Users, Star, MessageSquare, BookOpen, UsersRound } from "lucide-react";
@@ -35,6 +36,11 @@ const Navbar = () => {
 
   const tabs = [
     { id: 'destinations', label: 'All Destinations', icon: MapPin },
+    { id: 'bali', label: 'Bali', icon: MapPin },
+    { id: 'singapore', label: 'Singapore', icon: MapPin },
+    { id: 'thailand', label: 'Thailand', icon: MapPin },
+    { id: 'vietnam', label: 'Vietnam', icon: MapPin },
+    { id: 'armenia', label: 'Armenia', icon: MapPin },
     { id: 'testimonials', label: 'Testimonials', icon: MessageSquare },
     { id: 'booking', label: 'My Booking', icon: BookOpen },
     { id: 'group', label: 'Organize a Group', icon: UsersRound },
@@ -55,6 +61,16 @@ const Navbar = () => {
     switch (activeTab) {
       case 'destinations':
         return 'Search destinations, packages...';
+      case 'bali':
+        return 'Search Bali packages...';
+      case 'singapore':
+        return 'Search Singapore packages...';
+      case 'thailand':
+        return 'Search Thailand packages...';
+      case 'vietnam':
+        return 'Search Vietnam packages...';
+      case 'armenia':
+        return 'Search Armenia packages...';
       case 'testimonials':
         return 'Search reviews, destinations...';
       case 'booking':
@@ -317,8 +333,8 @@ const Navbar = () => {
               ))}
             </div>
 
-            {/* Search and Filters - only show for destinations tab */}
-            {activeTab === 'destinations' && (
+            {/* Search and Filters - show for destinations and individual destination tabs */}
+            {(activeTab === 'destinations' || ['bali', 'singapore', 'thailand', 'vietnam', 'armenia'].includes(activeTab)) && (
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center space-x-3 flex-grow">
                   <div className="relative rounded-xl shadow-sm flex-grow max-w-md group">
