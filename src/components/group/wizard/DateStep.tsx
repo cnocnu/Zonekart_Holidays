@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,14 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
   };
 
   const months = generateMonths();
+
+  // Calculate the default month for the calendar based on selected month
+  const getCalendarDefaultMonth = () => {
+    if (!formData.month) return new Date();
+    
+    const [year, month] = formData.month.split('-');
+    return new Date(parseInt(year), parseInt(month) - 1, 1);
+  };
 
   return (
     <div>
@@ -184,6 +193,7 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
                   selected={formData.date ? new Date(formData.date) : undefined}
                   onSelect={(date) => updateFormData('date', date?.toISOString())}
                   disabled={(date) => date < new Date()}
+                  defaultMonth={getCalendarDefaultMonth()}
                   initialFocus
                   className="p-3 pointer-events-auto"
                 />
