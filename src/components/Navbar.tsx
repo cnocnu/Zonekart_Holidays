@@ -4,14 +4,6 @@ import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, Search, Phone, LogIn, ChevronDown, Globe, Users, Star, MessageSquare, BookOpen, UsersRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -33,12 +25,6 @@ const Navbar = () => {
     { name: "Thailand", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 18, rating: 4.7 },
     { name: "Vietnam", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 10, rating: 4.6 },
     { name: "Armenia", image: "/lovable-uploads/a96b3a1f-f8b1-4c57-92be-064e06897087.png", packages: 8, rating: 4.5 },
-  ];
-
-  const services = [
-    { name: "Custom Packages", description: "Tailored travel experiences just for you", icon: Users },
-    { name: "Group Tours", description: "Join fellow travelers on amazing adventures", icon: Globe },
-    { name: "Luxury Travel", description: "Premium experiences with world-class service", icon: Star },
   ];
 
   const tabs = [
@@ -117,124 +103,8 @@ const Navbar = () => {
               </Link>
             </div>
             
-            {/* Enhanced Desktop Navigation with Dropdown Menus */}
-            <nav className="hidden lg:flex items-center">
-              <NavigationMenu>
-                <NavigationMenuList className="space-x-2">
-                  <NavigationMenuItem>
-                    <Link to="/" className="px-4 py-2 text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium rounded-lg hover:bg-zonekart-blue/5">
-                      Home
-                    </Link>
-                  </NavigationMenuItem>
-                  
-                  <NavigationMenuItem>
-                    <NavigationMenuTrigger className="px-4 py-2 text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium bg-transparent hover:bg-zonekart-blue/5">
-                      Destinations
-                    </NavigationMenuTrigger>
-                    <NavigationMenuContent>
-                      <div className="grid gap-3 p-6 w-[600px] grid-cols-2">
-                        <div className="col-span-2 mb-4">
-                          <h3 className="text-lg font-semibold text-zonekart-dark-gray mb-2">Popular Destinations</h3>
-                          <p className="text-sm text-gray-600">Discover amazing places around the world</p>
-                        </div>
-                        {destinations.map((destination) => (
-                          <NavigationMenuLink key={destination.name} asChild>
-                            <Link
-                              to={`/country/${destination.name.toLowerCase()}`}
-                              className="block select-none space-y-1 rounded-lg p-3 leading-none no-underline outline-none transition-colors hover:bg-zonekart-light-blue/10 hover:text-zonekart-blue group"
-                            >
-                              <div className="flex items-center space-x-3">
-                                <div className="relative w-12 h-12 rounded-lg overflow-hidden">
-                                  <img 
-                                    src={destination.image} 
-                                    alt={destination.name}
-                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                                  />
-                                </div>
-                                <div className="flex-1">
-                                  <div className="text-sm font-medium leading-none mb-1">{destination.name}</div>
-                                  <div className="flex items-center space-x-2 text-xs text-gray-600">
-                                    <span>{destination.packages} packages</span>
-                                    <span>•</span>
-                                    <div className="flex items-center">
-                                      <Star className="h-3 w-3 text-yellow-400 fill-current mr-1" />
-                                      <span>{destination.rating}</span>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </Link>
-                          </NavigationMenuLink>
-                        ))}
-                      </div>
-                    </NavigationMenuContent>
-                  </NavigationMenuItem>
-
-                  <NavigationMenuItem>
-                    <NavigationMenuTrigger className="px-4 py-2 text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium bg-transparent hover:bg-zonekart-blue/5">
-                      Services
-                    </NavigationMenuTrigger>
-                    <NavigationMenuContent>
-                      <div className="grid gap-3 p-6 w-[400px]">
-                        <div className="mb-4">
-                          <h3 className="text-lg font-semibold text-zonekart-dark-gray mb-2">Our Services</h3>
-                          <p className="text-sm text-gray-600">Everything you need for the perfect trip</p>
-                        </div>
-                        {services.map((service) => (
-                          <NavigationMenuLink key={service.name} asChild>
-                            <a
-                              href="#"
-                              className="block select-none space-y-1 rounded-lg p-3 leading-none no-underline outline-none transition-colors hover:bg-zonekart-light-blue/10 hover:text-zonekart-blue group"
-                            >
-                              <div className="flex items-start space-x-3">
-                                <div className="mt-1">
-                                  <service.icon className="h-5 w-5 text-zonekart-coral" />
-                                </div>
-                                <div>
-                                  <div className="text-sm font-medium leading-none mb-1">{service.name}</div>
-                                  <p className="text-xs text-gray-600 leading-snug">{service.description}</p>
-                                </div>
-                              </div>
-                            </a>
-                          </NavigationMenuLink>
-                        ))}
-                      </div>
-                    </NavigationMenuContent>
-                  </NavigationMenuItem>
-                  
-                  <NavigationMenuItem>
-                    <Link to="#about" className="px-4 py-2 text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium rounded-lg hover:bg-zonekart-blue/5">
-                      About
-                    </Link>
-                  </NavigationMenuItem>
-                  
-                  <NavigationMenuItem>
-                    <Link to="#testimonials" className="px-4 py-2 text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium rounded-lg hover:bg-zonekart-blue/5">
-                      Reviews
-                    </Link>
-                  </NavigationMenuItem>
-                  
-                  <NavigationMenuItem>
-                    <Link to="/contact" className="px-4 py-2 text-zonekart-dark-gray hover:text-zonekart-blue transition-colors duration-300 font-medium rounded-lg hover:bg-zonekart-blue/5">
-                      Contact
-                    </Link>
-                  </NavigationMenuItem>
-                </NavigationMenuList>
-              </NavigationMenu>
-            </nav>
-            
             {/* Enhanced Call to action */}
             <div className="hidden lg:flex items-center space-x-4">
-              <a href="tel:09966865599" className="flex items-center text-zonekart-blue hover:text-zonekart-coral transition-colors group">
-                <div className="p-2 rounded-full bg-zonekart-blue/10 group-hover:bg-zonekart-coral/10 transition-colors mr-2">
-                  <Phone className="h-4 w-4" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-xs text-gray-500">Call us now</span>
-                  <span className="text-sm font-semibold">099668 65599</span>
-                </div>
-              </a>
-              
               <Button className="bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
                 <MapPin className="mr-2 h-4 w-4" /> 
                 Plan Your Trip
@@ -276,42 +146,7 @@ const Navbar = () => {
         {isMenuOpen && (
           <div className="lg:hidden border-t border-gray-100 bg-white/95 backdrop-blur-md">
             <div className="px-4 pt-4 pb-6 space-y-2">
-              <Link to="/" className="block px-4 py-3 rounded-lg text-base font-medium text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue transition-colors">
-                Home
-              </Link>
-              
-              <div className="space-y-1">
-                <div className="px-4 py-2 text-sm font-semibold text-zonekart-blue">Destinations</div>
-                {destinations.slice(0, 3).map((destination) => (
-                  <Link 
-                    key={destination.name}
-                    to={`/country/${destination.name.toLowerCase()}`} 
-                    className="block px-6 py-2 rounded-lg text-sm text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue transition-colors"
-                  >
-                    {destination.name}
-                  </Link>
-                ))}
-              </div>
-              
-              <Link to="#about" className="block px-4 py-3 rounded-lg text-base font-medium text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue transition-colors">
-                About
-              </Link>
-              <Link to="#testimonials" className="block px-4 py-3 rounded-lg text-base font-medium text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue transition-colors">
-                Reviews
-              </Link>
-              <Link to="/contact" className="block px-4 py-3 rounded-lg text-base font-medium text-zonekart-dark-gray hover:bg-zonekart-blue/10 hover:text-zonekart-blue transition-colors">
-                Contact
-              </Link>
-              
               <div className="pt-4 border-t border-gray-100 space-y-3">
-                <a href="tel:09966865599" className="flex items-center px-4 py-3 rounded-lg text-zonekart-blue hover:bg-zonekart-blue/10 transition-colors">
-                  <Phone className="mr-3 h-5 w-5" />
-                  <div>
-                    <div className="text-sm font-semibold">099668 65599</div>
-                    <div className="text-xs text-gray-500">Call us now</div>
-                  </div>
-                </a>
-                
                 <Button className="w-full bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white shadow-lg">
                   <MapPin className="mr-2 h-4 w-4" /> Plan Your Trip
                 </Button>
