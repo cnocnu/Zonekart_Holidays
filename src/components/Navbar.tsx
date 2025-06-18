@@ -11,6 +11,12 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import MyBooking from "./MyBooking";
 import OrganizeGroup from "./OrganizeGroup";
@@ -18,6 +24,7 @@ import OrganizeGroup from "./OrganizeGroup";
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('destinations');
+  const [selectedDestination, setSelectedDestination] = useState('all');
   
 
   const destinations = [
@@ -36,11 +43,6 @@ const Navbar = () => {
 
   const tabs = [
     { id: 'destinations', label: 'All Destinations', icon: MapPin },
-    { id: 'bali', label: 'Bali', icon: MapPin },
-    { id: 'singapore', label: 'Singapore', icon: MapPin },
-    { id: 'thailand', label: 'Thailand', icon: MapPin },
-    { id: 'vietnam', label: 'Vietnam', icon: MapPin },
-    { id: 'armenia', label: 'Armenia', icon: MapPin },
     { id: 'testimonials', label: 'Testimonials', icon: MessageSquare },
     { id: 'booking', label: 'My Booking', icon: BookOpen },
     { id: 'group', label: 'Organize a Group', icon: UsersRound },
@@ -57,20 +59,20 @@ const Navbar = () => {
     }
   };
 
+  const handleDestinationSelect = (destination: string) => {
+    setSelectedDestination(destination);
+    setActiveTab('destinations');
+  };
+
   const getSearchPlaceholder = () => {
-    switch (activeTab) {
-      case 'destinations':
+    if (activeTab === 'destinations') {
+      if (selectedDestination === 'all') {
         return 'Search destinations, packages...';
-      case 'bali':
-        return 'Search Bali packages...';
-      case 'singapore':
-        return 'Search Singapore packages...';
-      case 'thailand':
-        return 'Search Thailand packages...';
-      case 'vietnam':
-        return 'Search Vietnam packages...';
-      case 'armenia':
-        return 'Search Armenia packages...';
+      } else {
+        return `Search ${selectedDestination} packages...`;
+      }
+    }
+    switch (activeTab) {
       case 'testimonials':
         return 'Search reviews, destinations...';
       case 'booking':
@@ -80,6 +82,13 @@ const Navbar = () => {
       default:
         return 'Search destinations, packages...';
     }
+  };
+
+  const getDestinationDisplayName = () => {
+    if (selectedDestination === 'all') {
+      return 'All Destinations';
+    }
+    return selectedDestination;
   };
   
   return (
@@ -311,7 +320,7 @@ const Navbar = () => {
           </div>
         )}
         
-        {/* Enhanced Search bar with new tabs */}
+        {/* Enhanced Search bar with simplified tabs and destination dropdown */}
         <div className="bg-gradient-to-r from-zonekart-light-blue/5 to-zonekart-teal/5 border-t border-gray-100">
           <div className="container mx-auto px-4 py-4">
             {/* Tab Navigation */}
@@ -328,13 +337,37 @@ const Navbar = () => {
                   )}
                 >
                   <tab.icon className="h-4 w-4" />
-                  <span>{tab.label}</span>
+                  <span>{tab.id === 'destinations' ? getDestinationDisplayName() : tab.label}</span>
+                  {tab.id === 'destinations' && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <ChevronDown className="h-4 w-4 ml-1" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="bg-white border border-gray-200 shadow-lg rounded-lg z-50">
+                        <DropdownMenuItem 
+                          onClick={() => handleDestinationSelect('all')}
+                          className="hover:bg-zonekart-blue/10 cursor-pointer"
+                        >
+                          All Destinations
+                        </DropdownMenuItem>
+                        {destinations.map((destination) => (
+                          <DropdownMenuItem 
+                            key={destination.name}
+                            onClick={() => handleDestinationSelect(destination.name)}
+                            className="hover:bg-zonekart-blue/10 cursor-pointer"
+                          >
+                            {destination.name}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
                 </button>
               ))}
             </div>
 
-            {/* Search and Filters - show for destinations and individual destination tabs */}
-            {(activeTab === 'destinations' || ['bali', 'singapore', 'thailand', 'vietnam', 'armenia'].includes(activeTab)) && (
+            {/* Search and Filters - show for destinations tab */}
+            {activeTab === 'destinations' && (
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center space-x-3 flex-grow">
                   <div className="relative rounded-xl shadow-sm flex-grow max-w-md group">
