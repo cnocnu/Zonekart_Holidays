@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getTourPackages, getTourPackagesByDestination } from '@/services/tourPackageService';
 import PackageCard from './PackageCard';
+import HeroSearchBar from './HeroSearchBar';
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowUpDown, Filter, MapPin } from 'lucide-react';
@@ -93,6 +94,11 @@ const DestinationPackages: React.FC<DestinationPackagesProps> = ({ selectedDesti
   return (
     <section className="py-16 bg-gradient-to-br from-zonekart-light-blue/30 to-white min-h-screen">
       <div className="container mx-auto px-4">
+        {/* Search Bar */}
+        <div className="mb-12">
+          <HeroSearchBar />
+        </div>
+
         {/* Header */}
         <div className="text-center mb-12">
           <div className="flex items-center justify-center mb-4">
