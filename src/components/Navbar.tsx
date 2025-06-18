@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, Search, Phone, LogIn, ChevronDown, Globe, Users, Star, MessageSquare, BookOpen, UsersRound } from "lucide-react";
@@ -48,26 +49,6 @@ const Navbar = () => {
   const handleDestinationSelect = (destination: string) => {
     setSelectedDestination(destination);
     setActiveTab('destinations');
-  };
-
-  const getSearchPlaceholder = () => {
-    if (activeTab === 'destinations') {
-      if (selectedDestination === 'all') {
-        return 'Search destinations, packages...';
-      } else {
-        return `Search ${selectedDestination} packages...`;
-      }
-    }
-    switch (activeTab) {
-      case 'testimonials':
-        return 'Search reviews, destinations...';
-      case 'booking':
-        return 'Search bookings...';
-      case 'group':
-        return 'Search group packages...';
-      default:
-        return 'Search destinations, packages...';
-    }
   };
 
   const getDestinationDisplayName = () => {
@@ -207,42 +188,6 @@ const Navbar = () => {
               
               <div className="pt-4 border-t border-gray-100 space-y-3">
                 <BookWithExpert triggerClassName="w-full bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white shadow-lg" />
-              </div>
-            </div>
-          </div>
-        )}
-        
-        {/* Enhanced Search bar - only show for destinations tab */}
-        {activeTab === 'destinations' && (
-          <div className="bg-gradient-to-r from-zonekart-light-blue/5 to-zonekart-teal/5 border-t border-gray-100">
-            <div className="container mx-auto px-4 py-4">
-              {/* Search and Filters */}
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center space-x-3 flex-grow">
-                  <div className="relative rounded-xl shadow-sm flex-grow max-w-md group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                      <Search className="h-5 w-5 text-zonekart-blue" />
-                    </div>
-                    <input
-                      type="text"
-                      className="form-input block w-full pl-12 pr-4 py-3 text-sm border-2 border-gray-100 rounded-xl focus:ring-2 focus:ring-zonekart-blue/20 focus:border-zonekart-blue transition-all duration-300 bg-white/80 backdrop-blur-sm group-hover:border-zonekart-blue/30"
-                      placeholder={getSearchPlaceholder()}
-                    />
-                  </div>
-                </div>
-                
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex items-center space-x-2 text-sm bg-white/60 backdrop-blur-sm rounded-lg px-3 py-2 border border-gray-100">
-                    <Calendar className="h-4 w-4 text-zonekart-coral" />
-                    <select className="form-select border-0 bg-transparent focus:ring-0 py-0 pl-0 pr-7 text-sm focus:border-transparent font-medium">
-                      <option>Any Month</option>
-                      <option>April - June 2025</option>
-                      <option>July - September 2025</option>
-                      <option>October - December 2025</option>
-                      <option>January - March 2026</option>
-                    </select>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
