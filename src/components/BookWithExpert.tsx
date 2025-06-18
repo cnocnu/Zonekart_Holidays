@@ -63,6 +63,7 @@ const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const { toast } = useToast();
   
   const [formData, setFormData] = useState({
@@ -94,11 +95,94 @@ const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
     }
   };
 
+  const validateGroupComposition = () => {
+    const errors: string[] = [];
+    const travelWith = formData.travelWith;
+
+    switch (travelWith) {
+      case 'solo':
+        if (formData.numberOfRooms !== 1) {
+          errors.push('Solo travelers must have exactly 1 room.');
+        }
+        if (formData.rooms[0]?.adults !== 1) {
+          errors.push('Solo travelers must have exactly 1 adult.');
+        }
+        if (formData.rooms[0]?.kids > 0) {
+          errors.push('Solo travelers cannot have children.');
+        }
+        break;
+
+      case 'couple':
+        if (formData.numberOfRooms !== 1) {
+          errors.push('Couples must have exactly 1 room.');
+        }
+        if (formData.rooms[0]?.adults !== 2) {
+          errors.push('Couples must have exactly 2 adults.');
+        }
+        if (formData.rooms[0]?.kids > 0) {
+          errors.push('Couples cannot have children in this booking type.');
+        }
+        break;
+
+      case 'family':
+        // Validate each room occupancy
+        const hasInvalidOccupancy = formData.rooms.some(room => room.adults + room.kids > 3);
+        if (hasInvalidOccupancy) {
+          errors.push('Maximum 3 occupants per room allowed.');
+        }
+        // Validate children ages
+        const hasInvalidAge = formData.rooms.some(room => 
+          room.kidAges.some((age: number) => age >= 10)
+        );
+        if (hasInvalidAge) {
+          errors.push('Children must be under 10 years old for family bookings.');
+        }
+        break;
+
+      case 'friends':
+        // Validate room occupancy
+        const hasInvalidFriendsOccupancy = formData.rooms.some(room => room.adults + room.kids > 3);
+        if (hasInvalidFriendsOccupancy) {
+          errors.push('Maximum 3 occupants per room allowed.');
+        }
+        break;
+    }
+
+    setValidationErrors(errors);
+    return errors.length === 0;
+  };
+
   const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    
+    // Auto-adjust for solo and couple
+    if (field === 'travelWith') {
+      if (value === 'solo') {
+        setFormData(prev => ({
+          ...prev,
+          [field]: value,
+          numberOfRooms: 1,
+          rooms: [{ adults: 1, kids: 0, kidAges: [] }]
+        }));
+      } else if (value === 'couple') {
+        setFormData(prev => ({
+          ...prev,
+          [field]: value,
+          numberOfRooms: 1,
+          rooms: [{ adults: 2, kids: 0, kidAges: [] }]
+        }));
+      }
+    }
   };
 
   const handleRoomChange = (roomIndex: number, field: string, value: any) => {
+    const travelWith = formData.travelWith;
+    
+    // Prevent changes for solo and couple
+    if ((travelWith === 'solo' || travelWith === 'couple') && (field === 'adults' || field === 'kids')) {
+      return;
+    }
+
     setFormData(prev => ({
       ...prev,
       rooms: prev.rooms.map((room, index) => 
@@ -108,6 +192,9 @@ const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
   };
 
   const addRoom = () => {
+    const travelWith = formData.travelWith;
+    if (travelWith === 'solo' || travelWith === 'couple') return;
+    
     setFormData(prev => ({
       ...prev,
       numberOfRooms: prev.numberOfRooms + 1,
@@ -116,6 +203,9 @@ const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
   };
 
   const removeRoom = (roomIndex: number) => {
+    const travelWith = formData.travelWith;
+    if (travelWith === 'solo' || travelWith === 'couple') return;
+    
     if (formData.numberOfRooms > 1) {
       setFormData(prev => ({
         ...prev,
@@ -238,6 +328,14 @@ ${roomDetails}`,
     const selectedYear = monthIndex < currentMonth ? currentYear + 1 : currentYear;
     
     return new Date(selectedYear, monthIndex, 1);
+  };
+
+  const shouldShowRoomManagement = () => {
+    return formData.travelWith === 'family' || formData.travelWith === 'friends';
+  };
+
+  const isRoomFieldDisabled = (field: string) => {
+    return formData.travelWith === 'solo' || formData.travelWith === 'couple';
   };
 
   const renderStep = () => {
@@ -509,31 +607,67 @@ ${roomDetails}`,
             <div className="text-center">
               <h3 className="text-2xl font-bold text-zonekart-blue mb-2">Group Composition</h3>
               <p className="text-gray-600">Tell us about your group</p>
+              {formData.travelWith && (
+                <p className="text-sm text-zonekart-blue font-medium mt-2">
+                  Travel Type: {formData.travelWith === 'solo' ? 'Solo Traveler' : 
+                              formData.travelWith === 'couple' ? 'Couple' :
+                              formData.travelWith === 'family' ? 'Family with Kids' : 'Friends Group'}
+                </p>
+              )}
             </div>
-            
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="font-medium">Number of Rooms</span>
-                <div className="flex items-center space-x-3">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => removeRoom(formData.numberOfRooms - 1)}
-                    disabled={formData.numberOfRooms <= 1}
-                  >
-                    -
-                  </Button>
-                  <span>{formData.numberOfRooms}</span>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={addRoom}
-                    disabled={formData.numberOfRooms >= 4}
-                  >
-                    +
-                  </Button>
+
+            {/* Validation Errors */}
+            {validationErrors.length > 0 && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                <div className="flex items-start space-x-2">
+                  <div className="text-red-500">⚠️</div>
+                  <div>
+                    <h4 className="font-medium text-red-800 mb-2">Please fix the following issues:</h4>
+                    <ul className="text-sm text-red-700 space-y-1">
+                      {validationErrors.map((error, index) => (
+                        <li key={index}>• {error}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
+            )}
+            
+            <div className="space-y-4">
+              {shouldShowRoomManagement() && (
+                <div className="flex items-center justify-between">
+                  <span className="font-medium">Number of Rooms</span>
+                  <div className="flex items-center space-x-3">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => removeRoom(formData.numberOfRooms - 1)}
+                      disabled={formData.numberOfRooms <= 1}
+                    >
+                      -
+                    </Button>
+                    <span>{formData.numberOfRooms}</span>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={addRoom}
+                      disabled={formData.numberOfRooms >= 4}
+                    >
+                      +
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {!shouldShowRoomManagement() && (
+                <div className="text-center p-4 bg-gray-50 rounded-lg">
+                  <div className="text-2xl mb-2">👤</div>
+                  <h4 className="font-semibold">
+                    {formData.travelWith === 'solo' ? '1 Room, 1 Adult' : '1 Room, 2 Adults'}
+                  </h4>
+                  <p className="text-sm text-gray-600">Fixed for {formData.travelWith} bookings</p>
+                </div>
+              )}
 
               {formData.rooms.map((room, roomIndex) => (
                 <div key={roomIndex} className="border rounded-lg p-4 space-y-3">
@@ -545,6 +679,7 @@ ${roomDetails}`,
                       <Select 
                         value={room.adults.toString()} 
                         onValueChange={(value) => handleRoomChange(roomIndex, 'adults', parseInt(value))}
+                        disabled={isRoomFieldDisabled('adults')}
                       >
                         <SelectTrigger>
                           <SelectValue />
@@ -558,14 +693,17 @@ ${roomDetails}`,
                     </div>
                     
                     <div>
-                      <label className="block text-sm font-medium mb-1">Kids</label>
+                      <label className="block text-sm font-medium mb-1">
+                        Kids {formData.travelWith === 'family' ? '(under 10)' : ''}
+                      </label>
                       <Select 
                         value={room.kids.toString()} 
                         onValueChange={(value) => {
                           const kids = parseInt(value);
                           handleRoomChange(roomIndex, 'kids', kids);
-                          handleRoomChange(roomIndex, 'kidAges', Array(kids).fill(0));
+                          handleRoomChange(roomIndex, 'kidAges', Array(kids).fill(5));
                         }}
+                        disabled={isRoomFieldDisabled('kids') || formData.travelWith === 'friends'}
                       >
                         <SelectTrigger>
                           <SelectValue />
@@ -579,14 +717,14 @@ ${roomDetails}`,
                     </div>
                   </div>
 
-                  {room.kids > 0 && (
+                  {room.kids > 0 && formData.travelWith === 'family' && (
                     <div>
-                      <label className="block text-sm font-medium mb-2">Kids Ages</label>
+                      <label className="block text-sm font-medium mb-2">Kids Ages (must be under 10)</label>
                       <div className="grid grid-cols-3 gap-2">
                         {Array(room.kids).fill(0).map((_, kidIndex) => (
                           <Select 
                             key={kidIndex}
-                            value={room.kidAges[kidIndex]?.toString() || "0"}
+                            value={room.kidAges[kidIndex]?.toString() || "5"}
                             onValueChange={(value) => {
                               const newAges = [...room.kidAges];
                               newAges[kidIndex] = parseInt(value);
@@ -597,7 +735,7 @@ ${roomDetails}`,
                               <SelectValue placeholder="Age" />
                             </SelectTrigger>
                             <SelectContent>
-                              {Array.from({length: 18}, (_, i) => (
+                              {Array.from({length: 10}, (_, i) => (
                                 <SelectItem key={i} value={i.toString()}>{i} years</SelectItem>
                               ))}
                             </SelectContent>
@@ -605,6 +743,11 @@ ${roomDetails}`,
                         ))}
                       </div>
                     </div>
+                  )}
+
+                  {/* Room occupancy warning */}
+                  {room.adults + room.kids > 3 && (
+                    <p className="text-sm text-red-600">⚠️ Maximum 3 occupants per room</p>
                   )}
                 </div>
               ))}
@@ -614,7 +757,15 @@ ${roomDetails}`,
               <Button variant="outline" onClick={handleBack} className="flex-1">
                 <ArrowLeft className="mr-2 h-4 w-4" /> Back
               </Button>
-              <Button onClick={handleNext} className="flex-1 bg-zonekart-blue hover:bg-zonekart-dark-blue">
+              <Button 
+                onClick={() => {
+                  if (validateGroupComposition()) {
+                    handleNext();
+                  }
+                }} 
+                className="flex-1 bg-zonekart-blue hover:bg-zonekart-dark-blue"
+                disabled={validationErrors.length > 0}
+              >
                 Continue <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
@@ -755,6 +906,13 @@ ${roomDetails}`,
         return null;
     }
   };
+
+  // Validate on form data changes
+  React.useEffect(() => {
+    if (currentStep === 7) {
+      validateGroupComposition();
+    }
+  }, [formData.rooms, formData.numberOfRooms, formData.travelWith, currentStep]);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => {
