@@ -2,6 +2,7 @@
 import React, { useEffect } from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
+import FeaturedDestinationsModern from '@/components/FeaturedDestinationsModern';
 import AboutUs from '@/components/AboutUs';
 import HomePackagePreview from '@/components/HomePackagePreview';
 import Testimonials from '@/components/Testimonials';
@@ -41,6 +42,7 @@ const Index = () => {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       <Hero />
+      <FeaturedDestinationsModern />
       <AboutUs />
       <HomePackagePreview />
       <div id="reviews">
