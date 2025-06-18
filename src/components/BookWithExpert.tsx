@@ -9,16 +9,56 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { MapPin, Phone, MessageCircle, Calendar, Users, Star, Heart, ArrowRight, ArrowLeft, Check } from 'lucide-react';
+import { MapPin, Phone, MessageCircle, Calendar, Users, Star, Heart, ArrowRight, ArrowLeft, Check, Thermometer, User } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { submitContactMessage } from '@/services/contactService';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 interface BookWithExpertProps {
   triggerClassName?: string;
 }
+
+interface RoomDetails {
+  adults: number;
+  kids: number;
+  kidAges: number[];
+}
+
+const destinations = [
+  { name: 'Goa', country: 'India', image: '🏖️' },
+  { name: 'Bali', country: 'Indonesia', image: '🌺' },
+  { name: 'Thailand', country: 'Thailand', image: '🏝️' },
+  { name: 'Singapore', country: 'Singapore', image: '🏙️' },
+  { name: 'Dubai', country: 'UAE', image: '🏗️' },
+  { name: 'Maldives', country: 'Maldives', image: '🏊' },
+  { name: 'Kerala', country: 'India', image: '🚤' },
+  { name: 'Rajasthan', country: 'India', image: '🏰' },
+];
+
+const months = [
+  { name: 'January', temp: '15-25°C', season: 'Winter' },
+  { name: 'February', temp: '18-28°C', season: 'Winter' },
+  { name: 'March', temp: '22-32°C', season: 'Spring' },
+  { name: 'April', temp: '25-35°C', season: 'Spring' },
+  { name: 'May', temp: '28-38°C', season: 'Summer' },
+  { name: 'June', temp: '26-36°C', season: 'Summer' },
+  { name: 'July', temp: '24-34°C', season: 'Monsoon' },
+  { name: 'August', temp: '24-34°C', season: 'Monsoon' },
+  { name: 'September', temp: '24-34°C', season: 'Monsoon' },
+  { name: 'October', temp: '22-32°C', season: 'Autumn' },
+  { name: 'November', temp: '18-28°C', season: 'Autumn' },
+  { name: 'December', temp: '15-25°C', season: 'Winter' },
+];
+
+const departureCities = [
+  'Delhi', 'Mumbai', 'Bangalore', 'Chennai', 'Kolkata', 'Hyderabad', 'Pune', 'Ahmedabad', 'Jaipur', 'Lucknow'
+];
 
 const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -28,16 +68,23 @@ const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
   
   const [formData, setFormData] = useState({
     destination: '',
-    travelDate: '',
-    travelers: '',
-    specialRequests: '',
+    travelMonth: '',
+    travelDate: null as Date | null,
+    departureCity: '',
+    duration: '',
+    travelWith: '',
+    numberOfRooms: 1,
+    rooms: [{ adults: 2, kids: 0, kidAges: [] }] as RoomDetails[],
     name: '',
     email: '',
     phone: '',
+    agreeToTerms: false,
   });
 
+  const totalSteps = 9;
+
   const handleNext = () => {
-    if (currentStep < 5) {
+    if (currentStep < totalSteps) {
       setCurrentStep(currentStep + 1);
     }
   };
@@ -48,32 +95,67 @@ const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
     }
   };
 
-  const handleInputChange = (field: string, value: string) => {
+  const handleInputChange = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleRoomChange = (roomIndex: number, field: string, value: any) => {
+    setFormData(prev => ({
+      ...prev,
+      rooms: prev.rooms.map((room, index) => 
+        index === roomIndex ? { ...room, [field]: value } : room
+      )
+    }));
+  };
+
+  const addRoom = () => {
+    setFormData(prev => ({
+      ...prev,
+      numberOfRooms: prev.numberOfRooms + 1,
+      rooms: [...prev.rooms, { adults: 2, kids: 0, kidAges: [] }]
+    }));
+  };
+
+  const removeRoom = (roomIndex: number) => {
+    if (formData.numberOfRooms > 1) {
+      setFormData(prev => ({
+        ...prev,
+        numberOfRooms: prev.numberOfRooms - 1,
+        rooms: prev.rooms.filter((_, index) => index !== roomIndex)
+      }));
+    }
   };
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
+      const roomDetails = formData.rooms.map((room, index) => 
+        `Room ${index + 1}: ${room.adults} adults, ${room.kids} kids${room.kidAges.length > 0 ? ` (ages: ${room.kidAges.join(', ')})` : ''}`
+      ).join('\n');
+
       const contactMessage = {
         name: formData.name,
         email: formData.email,
         phone_number: formData.phone,
-        interested_package: `${formData.destination} - ${formData.travelDate}`,
+        interested_package: `${formData.destination} - ${formData.travelMonth} ${formData.travelDate ? format(formData.travelDate, 'yyyy') : ''}`,
         message: `Travel Details:
 Destination: ${formData.destination}
-Travel Date: ${formData.travelDate}
-Travelers: ${formData.travelers}
-Special Requests: ${formData.specialRequests || 'None'}`,
+Travel Month: ${formData.travelMonth}
+Travel Date: ${formData.travelDate ? format(formData.travelDate, 'PPP') : 'Not selected'}
+Departing From: ${formData.departureCity}
+Duration: ${formData.duration}
+Traveling With: ${formData.travelWith}
+Number of Rooms: ${formData.numberOfRooms}
+${roomDetails}`,
       };
 
       const result = await submitContactMessage(contactMessage);
       
       if (result.success) {
-        setCurrentStep(5);
+        setCurrentStep(totalSteps);
         toast({
-          title: "Request Submitted Successfully!",
-          description: "Our travel expert will contact you soon.",
+          title: "Booking Request Submitted Successfully!",
+          description: "Our travel expert will contact you within 24 hours.",
         });
       } else {
         throw new Error('Failed to submit request');
@@ -93,13 +175,54 @@ Special Requests: ${formData.specialRequests || 'None'}`,
     setCurrentStep(1);
     setFormData({
       destination: '',
-      travelDate: '',
-      travelers: '',
-      specialRequests: '',
+      travelMonth: '',
+      travelDate: null,
+      departureCity: '',
+      duration: '',
+      travelWith: '',
+      numberOfRooms: 1,
+      rooms: [{ adults: 2, kids: 0, kidAges: [] }],
       name: '',
       email: '',
       phone: '',
+      agreeToTerms: false,
     });
+  };
+
+  const getStepTitle = () => {
+    switch (currentStep) {
+      case 1: return 'Welcome & Inspiration';
+      case 2: return 'Personalized Assistance';
+      case 3: return 'Select Destination';
+      case 4: return 'Travel Month';
+      case 5: return 'Travel Date';
+      case 6: return 'Trip Details';
+      case 7: return 'Group Composition';
+      case 8: return 'Your Details';
+      case 9: return 'Confirmation';
+      default: return '';
+    }
+  };
+
+  const renderProgressBar = () => {
+    if (currentStep <= 2 || currentStep === totalSteps) return null;
+    
+    const progress = ((currentStep - 2) / (totalSteps - 3)) * 100;
+    
+    return (
+      <div className="mb-6">
+        <div className="flex justify-between text-sm text-gray-500 mb-2">
+          <span>Step {currentStep - 2} of {totalSteps - 3}</span>
+          <span>{getStepTitle()}</span>
+        </div>
+        <div className="w-full bg-gray-200 rounded-full h-2">
+          <div 
+            className="bg-zonekart-blue h-2 rounded-full transition-all duration-300" 
+            style={{ width: `${progress}%` }}
+          ></div>
+        </div>
+      </div>
+    );
   };
 
   const renderStep = () => {
@@ -147,63 +270,30 @@ Special Requests: ${formData.specialRequests || 'None'}`,
       case 3:
         return (
           <div className="space-y-6">
+            {renderProgressBar()}
             <div className="text-center">
-              <div className="text-4xl mb-4">📝</div>
-              <h3 className="text-2xl font-bold text-zonekart-blue">Let's Get Started!</h3>
-              <p className="text-sm text-gray-500 mt-2">Step 1 of 2: Tell Us Your Preferences</p>
+              <h3 className="text-2xl font-bold text-zonekart-blue mb-2">Select Your Destination</h3>
+              <p className="text-gray-600">Where would you like to go?</p>
             </div>
             
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Where do you want to go?</label>
-                <Input
-                  placeholder="e.g., Bali, Thailand, Singapore..."
-                  value={formData.destination}
-                  onChange={(e) => handleInputChange('destination', e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">When are you planning to travel?</label>
-                <Select onValueChange={(value) => handleInputChange('travelDate', value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select travel dates" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="april-june-2025">April - June 2025</SelectItem>
-                    <SelectItem value="july-september-2025">July - September 2025</SelectItem>
-                    <SelectItem value="october-december-2025">October - December 2025</SelectItem>
-                    <SelectItem value="january-march-2026">January - March 2026</SelectItem>
-                    <SelectItem value="flexible">I'm flexible with dates</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">Who's traveling with you?</label>
-                <Select onValueChange={(value) => handleInputChange('travelers', value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select travelers" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="solo">Just me (Solo travel)</SelectItem>
-                    <SelectItem value="couple">Me and my partner (2 people)</SelectItem>
-                    <SelectItem value="family-small">Small family (3-4 people)</SelectItem>
-                    <SelectItem value="family-large">Large family (5+ people)</SelectItem>
-                    <SelectItem value="friends">Group of friends</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-2">Any special requests or must-see spots?</label>
-                <Textarea
-                  placeholder="Tell us about your interests, special occasions, accessibility needs, or anything else..."
-                  value={formData.specialRequests}
-                  onChange={(e) => handleInputChange('specialRequests', e.target.value)}
-                  className="min-h-[80px]"
-                />
-              </div>
+            <div className="grid grid-cols-2 gap-3">
+              {destinations.map((dest) => (
+                <Button
+                  key={dest.name}
+                  variant={formData.destination === dest.name ? "default" : "outline"}
+                  className={cn(
+                    "p-4 h-auto flex flex-col items-center space-y-2",
+                    formData.destination === dest.name && "bg-zonekart-blue"
+                  )}
+                  onClick={() => handleInputChange('destination', dest.name)}
+                >
+                  <span className="text-2xl">{dest.image}</span>
+                  <div className="text-center">
+                    <div className="font-semibold">{dest.name}</div>
+                    <div className="text-xs text-gray-500">{dest.country}</div>
+                  </div>
+                </Button>
+              ))}
             </div>
 
             <div className="flex space-x-3">
@@ -213,30 +303,320 @@ Special Requests: ${formData.specialRequests || 'None'}`,
               <Button 
                 onClick={handleNext} 
                 className="flex-1 bg-zonekart-blue hover:bg-zonekart-dark-blue"
-                disabled={!formData.destination || !formData.travelDate || !formData.travelers}
+                disabled={!formData.destination}
               >
                 Continue <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
-
-            <p className="text-center text-sm text-gray-500">
-              No hidden fees. No obligation to book. Just expert advice!
-            </p>
           </div>
         );
 
       case 4:
         return (
           <div className="space-y-6">
+            {renderProgressBar()}
             <div className="text-center">
-              <div className="text-4xl mb-4">📝</div>
-              <h3 className="text-xl font-bold text-zonekart-blue">Fill in your details below and our expert will reach out with a tailor-made plan!</h3>
-              <p className="text-sm text-gray-500 mt-2">Step 2 of 2: Your Contact Information</p>
+              <h3 className="text-2xl font-bold text-zonekart-blue mb-2">Select Travel Month</h3>
+              <p className="text-gray-600">When do you want to travel to {formData.destination}?</p>
+            </div>
+            
+            <div className="grid grid-cols-1 gap-3 max-h-80 overflow-y-auto">
+              {months.map((month) => (
+                <Button
+                  key={month.name}
+                  variant={formData.travelMonth === month.name ? "default" : "outline"}
+                  className={cn(
+                    "p-4 h-auto justify-between",
+                    formData.travelMonth === month.name && "bg-zonekart-blue"
+                  )}
+                  onClick={() => handleInputChange('travelMonth', month.name)}
+                >
+                  <div className="flex items-center space-x-3">
+                    <span className="font-semibold">{month.name}</span>
+                    <span className="text-sm text-gray-500">{month.season}</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Thermometer className="h-4 w-4" />
+                    <span className="text-sm">{month.temp}</span>
+                  </div>
+                </Button>
+              ))}
+            </div>
+
+            <div className="flex space-x-3">
+              <Button variant="outline" onClick={handleBack} className="flex-1">
+                <ArrowLeft className="mr-2 h-4 w-4" /> Back
+              </Button>
+              <Button 
+                onClick={handleNext} 
+                className="flex-1 bg-zonekart-blue hover:bg-zonekart-dark-blue"
+                disabled={!formData.travelMonth}
+              >
+                Continue <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        );
+
+      case 5:
+        return (
+          <div className="space-y-6">
+            {renderProgressBar()}
+            <div className="text-center">
+              <h3 className="text-2xl font-bold text-zonekart-blue mb-2">Select Travel Date</h3>
+              <p className="text-gray-600">Choose your preferred travel date in {formData.travelMonth}</p>
+            </div>
+            
+            <div className="flex justify-center">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full justify-start text-left font-normal",
+                      !formData.travelDate && "text-muted-foreground"
+                    )}
+                  >
+                    <Calendar className="mr-2 h-4 w-4" />
+                    {formData.travelDate ? format(formData.travelDate, "PPP") : <span>Pick a date</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <CalendarComponent
+                    mode="single"
+                    selected={formData.travelDate}
+                    onSelect={(date) => handleInputChange('travelDate', date)}
+                    disabled={(date) => date < new Date()}
+                    initialFocus
+                    className="pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            <div className="flex space-x-3">
+              <Button variant="outline" onClick={handleBack} className="flex-1">
+                <ArrowLeft className="mr-2 h-4 w-4" /> Back
+              </Button>
+              <Button 
+                onClick={handleNext} 
+                className="flex-1 bg-zonekart-blue hover:bg-zonekart-dark-blue"
+                disabled={!formData.travelDate}
+              >
+                Continue <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        );
+
+      case 6:
+        return (
+          <div className="space-y-6">
+            {renderProgressBar()}
+            <div className="text-center">
+              <h3 className="text-2xl font-bold text-zonekart-blue mb-2">Trip Details</h3>
+              <p className="text-gray-600">Tell us about your travel preferences</p>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">Departing From</label>
+                <Select onValueChange={(value) => handleInputChange('departureCity', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select departure city" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {departureCities.map((city) => (
+                      <SelectItem key={city} value={city}>{city}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">Duration of Holiday</label>
+                <Select onValueChange={(value) => handleInputChange('duration', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select duration" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="2-4-nights">2-4 Nights</SelectItem>
+                    <SelectItem value="4-6-nights">4-6 Nights</SelectItem>
+                    <SelectItem value="6-8-nights">6-8 Nights</SelectItem>
+                    <SelectItem value="8-10-nights">8-10 Nights</SelectItem>
+                    <SelectItem value="10+-nights">10+ Nights</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">Who Are You Travelling With?</label>
+                <Select onValueChange={(value) => handleInputChange('travelWith', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select travel companions" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="solo">Solo</SelectItem>
+                    <SelectItem value="couple">Couple</SelectItem>
+                    <SelectItem value="family">Family</SelectItem>
+                    <SelectItem value="friends">Friends</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="flex space-x-3">
+              <Button variant="outline" onClick={handleBack} className="flex-1">
+                <ArrowLeft className="mr-2 h-4 w-4" /> Back
+              </Button>
+              <Button 
+                onClick={() => {
+                  if (formData.travelWith === 'family' || formData.travelWith === 'friends') {
+                    handleNext();
+                  } else {
+                    setCurrentStep(8); // Skip group composition
+                  }
+                }} 
+                className="flex-1 bg-zonekart-blue hover:bg-zonekart-dark-blue"
+                disabled={!formData.departureCity || !formData.duration || !formData.travelWith}
+              >
+                Continue <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        );
+
+      case 7:
+        return (
+          <div className="space-y-6">
+            {renderProgressBar()}
+            <div className="text-center">
+              <h3 className="text-2xl font-bold text-zonekart-blue mb-2">Group Composition</h3>
+              <p className="text-gray-600">Tell us about your group</p>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-medium">Number of Rooms</span>
+                <div className="flex items-center space-x-3">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => removeRoom(formData.numberOfRooms - 1)}
+                    disabled={formData.numberOfRooms <= 1}
+                  >
+                    -
+                  </Button>
+                  <span>{formData.numberOfRooms}</span>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={addRoom}
+                    disabled={formData.numberOfRooms >= 4}
+                  >
+                    +
+                  </Button>
+                </div>
+              </div>
+
+              {formData.rooms.map((room, roomIndex) => (
+                <div key={roomIndex} className="border rounded-lg p-4 space-y-3">
+                  <h4 className="font-semibold">Room {roomIndex + 1}</h4>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Adults</label>
+                      <Select 
+                        value={room.adults.toString()} 
+                        onValueChange={(value) => handleRoomChange(roomIndex, 'adults', parseInt(value))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {[1, 2, 3, 4].map(num => (
+                            <SelectItem key={num} value={num.toString()}>{num}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Kids</label>
+                      <Select 
+                        value={room.kids.toString()} 
+                        onValueChange={(value) => {
+                          const kids = parseInt(value);
+                          handleRoomChange(roomIndex, 'kids', kids);
+                          handleRoomChange(roomIndex, 'kidAges', Array(kids).fill(0));
+                        }}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {[0, 1, 2, 3].map(num => (
+                            <SelectItem key={num} value={num.toString()}>{num}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  {room.kids > 0 && (
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Kids Ages</label>
+                      <div className="grid grid-cols-3 gap-2">
+                        {Array(room.kids).fill(0).map((_, kidIndex) => (
+                          <Select 
+                            key={kidIndex}
+                            value={room.kidAges[kidIndex]?.toString() || "0"}
+                            onValueChange={(value) => {
+                              const newAges = [...room.kidAges];
+                              newAges[kidIndex] = parseInt(value);
+                              handleRoomChange(roomIndex, 'kidAges', newAges);
+                            }}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Age" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {Array.from({length: 18}, (_, i) => (
+                                <SelectItem key={i} value={i.toString()}>{i} years</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="flex space-x-3">
+              <Button variant="outline" onClick={handleBack} className="flex-1">
+                <ArrowLeft className="mr-2 h-4 w-4" /> Back
+              </Button>
+              <Button onClick={handleNext} className="flex-1 bg-zonekart-blue hover:bg-zonekart-dark-blue">
+                Continue <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        );
+
+      case 8:
+        return (
+          <div className="space-y-6">
+            {renderProgressBar()}
+            <div className="text-center">
+              <h3 className="text-2xl font-bold text-zonekart-blue mb-2">Your Details</h3>
+              <p className="text-gray-600">Almost done! We need your contact information</p>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Your Name *</label>
+                <label className="block text-sm font-medium mb-2">Name *</label>
                 <Input
                   placeholder="Enter your full name"
                   value={formData.name}
@@ -245,7 +625,7 @@ Special Requests: ${formData.specialRequests || 'None'}`,
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2">Email Address *</label>
+                <label className="block text-sm font-medium mb-2">Email ID *</label>
                 <Input
                   type="email"
                   placeholder="Enter your email"
@@ -257,10 +637,23 @@ Special Requests: ${formData.specialRequests || 'None'}`,
               <div>
                 <label className="block text-sm font-medium mb-2">Phone Number *</label>
                 <Input
-                  placeholder="Enter your phone number with country code"
+                  placeholder="Enter your phone number"
                   value={formData.phone}
                   onChange={(e) => handleInputChange('phone', e.target.value)}
                 />
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="terms"
+                  checked={formData.agreeToTerms}
+                  onChange={(e) => handleInputChange('agreeToTerms', e.target.checked)}
+                  className="rounded"
+                />
+                <label htmlFor="terms" className="text-sm">
+                  I agree to the Terms of Service and Privacy Policy
+                </label>
               </div>
             </div>
 
@@ -297,7 +690,7 @@ Special Requests: ${formData.specialRequests || 'None'}`,
               <Button 
                 onClick={handleSubmit} 
                 className="flex-1 bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral"
-                disabled={!formData.name || !formData.email || !formData.phone || isSubmitting}
+                disabled={!formData.name || !formData.email || !formData.phone || !formData.agreeToTerms || isSubmitting}
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Request'} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
@@ -309,7 +702,7 @@ Special Requests: ${formData.specialRequests || 'None'}`,
           </div>
         );
 
-      case 5:
+      case 9:
         return (
           <div className="text-center space-y-6">
             <div className="text-6xl mb-4">🎉</div>
