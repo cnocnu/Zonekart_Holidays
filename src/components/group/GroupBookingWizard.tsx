@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, ArrowRight, MapPin, Calendar, Users, CheckCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, MapPin, Calendar, Users, CheckCircle, AlertCircle } from "lucide-react";
 import DestinationStep from './wizard/DestinationStep';
 import DateStep from './wizard/DateStep';
 import TripDetailsStep from './wizard/TripDetailsStep';
@@ -50,8 +50,58 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  // Validation logic for each step
+  const canProceedToNextStep = () => {
+    switch (currentStep) {
+      case 1:
+        return !!formData.destination;
+      case 2:
+        return !!formData.destination && !!formData.month && !!formData.date;
+      case 3:
+        return !!formData.departureCity && !!formData.duration && !!formData.groupType;
+      case 4:
+        return true; // Group composition is optional or has defaults
+      case 5:
+        return !!formData.name && !!formData.email && !!formData.phone && formData.agreeToTerms;
+      default:
+        return true;
+    }
+  };
+
+  const getValidationMessage = () => {
+    switch (currentStep) {
+      case 1:
+        if (!formData.destination) {
+          return "Oops! You need to pick a destination before moving to the next step.";
+        }
+        break;
+      case 2:
+        if (!formData.destination) {
+          return "Please select a destination to continue planning your group trip.";
+        }
+        if (!formData.month) {
+          return "Please select your travel month to continue.";
+        }
+        if (!formData.date) {
+          return "Please select your travel dates to continue.";
+        }
+        break;
+      case 3:
+        if (!formData.departureCity || !formData.duration || !formData.groupType) {
+          return "Let's make sure we have all the details—please finish this step first.";
+        }
+        break;
+      case 5:
+        if (!formData.name || !formData.email || !formData.phone || !formData.agreeToTerms) {
+          return "You're just a step away! Complete this section to unlock the next.";
+        }
+        break;
+    }
+    return null;
+  };
+
   const nextStep = () => {
-    if (currentStep < totalSteps) {
+    if (currentStep < totalSteps && canProceedToNextStep()) {
       setCurrentStep(currentStep + 1);
     }
   };
@@ -80,6 +130,8 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
         return <div>Invalid step</div>;
     }
   };
+
+  const validationMessage = getValidationMessage();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-zonekart-light-blue/10 to-zonekart-teal/5 py-8 px-4">
@@ -137,6 +189,16 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
           </CardContent>
         </Card>
 
+        {/* Validation Message */}
+        {validationMessage && (
+          <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+            <div className="flex items-center text-amber-700">
+              <AlertCircle className="h-5 w-5 mr-2" />
+              <span className="font-medium">{validationMessage}</span>
+            </div>
+          </div>
+        )}
+
         {/* Navigation Buttons */}
         {currentStep < totalSteps && (
           <div className="flex justify-between mt-8">
@@ -152,7 +214,12 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
             
             <Button
               onClick={nextStep}
-              className="bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white px-6"
+              disabled={!canProceedToNextStep()}
+              className={`px-6 ${
+                canProceedToNextStep() 
+                  ? 'bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white' 
+                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              }`}
             >
               Next
               <ArrowRight className="ml-2 h-4 w-4" />

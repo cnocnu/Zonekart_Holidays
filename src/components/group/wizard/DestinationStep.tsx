@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, Star } from "lucide-react";
+import { MapPin, Star, AlertCircle, CheckCircle } from "lucide-react";
 
 interface DestinationStepProps {
   formData: any;
@@ -20,6 +20,14 @@ const DestinationStep = ({ formData, updateFormData }: DestinationStepProps) => 
 
   return (
     <div>
+      {/* Progress Indicator */}
+      <div className="text-center mb-6">
+        <div className="text-sm text-gray-500 mb-2">Step 1 of 6</div>
+        <div className="w-full bg-gray-200 rounded-full h-2">
+          <div className="bg-zonekart-blue h-2 rounded-full" style={{ width: '16.67%' }}></div>
+        </div>
+      </div>
+
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold mb-4">Where would you like to go?</h2>
         <p className="text-gray-600">Choose your dream destination for the perfect group getaway</p>
@@ -50,6 +58,11 @@ const DestinationStep = ({ formData, updateFormData }: DestinationStepProps) => 
               <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full text-sm font-bold">
                 {destination.price}
               </div>
+              {formData.destination === destination.name && (
+                <div className="absolute inset-0 bg-zonekart-blue/10 rounded-t-lg flex items-center justify-center">
+                  <CheckCircle className="h-8 w-8 text-zonekart-blue bg-white rounded-full" />
+                </div>
+              )}
             </div>
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
@@ -68,11 +81,26 @@ const DestinationStep = ({ formData, updateFormData }: DestinationStepProps) => 
         ))}
       </div>
 
-      {formData.destination && (
-        <div className="mt-6 p-4 bg-zonekart-blue/10 rounded-lg text-center">
-          <p className="text-zonekart-blue font-medium">
-            Great choice! {formData.destination} is perfect for group travel.
+      {formData.destination ? (
+        <div className="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
+          <div className="flex items-center text-green-700">
+            <CheckCircle className="h-5 w-5 mr-2" />
+            <span className="font-medium">
+              Great choice! {formData.destination} is perfect for group travel.
+            </span>
+          </div>
+          <p className="text-green-600 text-sm mt-1">
+            Ready to choose your travel dates! 🎉
           </p>
+        </div>
+      ) : (
+        <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+          <div className="flex items-center text-blue-700">
+            <AlertCircle className="h-5 w-5 mr-2" />
+            <span className="font-medium">
+              Where is your group headed? Choose a destination to unlock the next step! 🗺️
+            </span>
+          </div>
         </div>
       )}
     </div>

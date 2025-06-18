@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar as CalendarIcon, Thermometer, CheckCircle } from "lucide-react";
+import { Calendar as CalendarIcon, Thermometer, CheckCircle, AlertCircle } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -69,8 +69,14 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
       {/* Header with dynamic messaging */}
       <div className="text-center mb-8">
         {!formData.destination ? (
-          <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-            <p className="text-amber-700 font-medium">Please select a destination first to continue.</p>
+          <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="flex items-center justify-center text-red-700 mb-2">
+              <AlertCircle className="h-5 w-5 mr-2" />
+              <span className="font-medium">Please select a destination to continue planning your group trip.</span>
+            </div>
+            <p className="text-red-600 text-sm">
+              Where is your group headed? Choose a destination to unlock the next step! 🗺️
+            </p>
           </div>
         ) : !formData.month ? (
           <>
@@ -133,6 +139,16 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
               </Card>
             ))}
           </div>
+          
+          {/* Month validation message */}
+          {formData.destination && !formData.month && (
+            <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+              <div className="flex items-center text-amber-700">
+                <AlertCircle className="h-4 w-4 mr-2" />
+                <span className="text-sm font-medium">Almost there! Pick a month for your trip before choosing your dates.</span>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -175,6 +191,16 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
               </PopoverContent>
             </Popover>
           </div>
+          
+          {/* Date validation message */}
+          {formData.month && !formData.date && (
+            <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex items-center text-blue-700">
+                <AlertCircle className="h-4 w-4 mr-2" />
+                <span className="text-sm font-medium">Choose your preferred dates to help us plan your perfect group getaway.</span>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -193,12 +219,12 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
         </div>
       )}
 
-      {/* Validation Messages */}
-      {!formData.destination && (
-        <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-          <div className="flex items-center text-blue-700">
-            <CalendarIcon className="h-5 w-5 mr-2" />
-            <span className="font-medium">Please select a destination to continue.</span>
+      {/* General friendly nudge for incomplete steps */}
+      {formData.destination && (!formData.month || !formData.date) && (
+        <div className="mt-6 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+          <div className="flex items-center text-gray-600">
+            <AlertCircle className="h-4 w-4 mr-2" />
+            <span className="text-sm">You're just a step away! Complete this section to unlock the next.</span>
           </div>
         </div>
       )}
