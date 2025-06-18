@@ -335,18 +335,6 @@ const Navbar = () => {
                 
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="flex items-center space-x-2 text-sm bg-white/60 backdrop-blur-sm rounded-lg px-3 py-2 border border-gray-100">
-                    <MapPin className="h-4 w-4 text-zonekart-coral" />
-                    <select className="form-select border-0 bg-transparent focus:ring-0 py-0 pl-0 pr-7 text-sm focus:border-transparent font-medium">
-                      <option>All Destinations</option>
-                      <option>Bali</option>
-                      <option>Singapore</option>
-                      <option>Thailand</option>
-                      <option>Vietnam</option>
-                      <option>Armenia</option>
-                    </select>
-                  </div>
-                  
-                  <div className="flex items-center space-x-2 text-sm bg-white/60 backdrop-blur-sm rounded-lg px-3 py-2 border border-gray-100">
                     <Calendar className="h-4 w-4 text-zonekart-coral" />
                     <select className="form-select border-0 bg-transparent focus:ring-0 py-0 pl-0 pr-7 text-sm focus:border-transparent font-medium">
                       <option>Any Month</option>
