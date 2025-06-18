@@ -1,5 +1,5 @@
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import AboutUs from '@/components/AboutUs';
@@ -12,10 +12,20 @@ import { getTourPackages } from '@/services/tourPackageService';
 import { getGoogleReviews } from '@/services/reviewsService';
 
 const Index = () => {
+  const [selectedDestination, setSelectedDestination] = useState<string>('all');
+  const [showMainContent, setShowMainContent] = useState(true);
+
   // Scroll to top when component mounts
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+
+  // Handle destination selection
+  const handleDestinationSelect = (destination: string) => {
+    setSelectedDestination(destination);
+    // Show main content only when "all" is selected
+    setShowMainContent(destination === 'all');
+  };
 
   // Pre-fetch tour packages to warm up the query cache
   useQuery({
@@ -39,14 +49,18 @@ const Index = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <Hero />
-      <AboutUs />
-      <HomePackagePreview />
-      <div id="reviews">
-        <Testimonials />
-      </div>
-      <InquiryForm />
+      <Navbar onDestinationSelect={handleDestinationSelect} />
+      {showMainContent && (
+        <>
+          <Hero />
+          <AboutUs />
+          <HomePackagePreview />
+          <div id="reviews">
+            <Testimonials />
+          </div>
+          <InquiryForm />
+        </>
+      )}
       <Footer />
     </div>
   );

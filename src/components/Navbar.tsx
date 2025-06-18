@@ -1,5 +1,4 @@
 
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, Search, Phone, LogIn, ChevronDown, Globe, Users, Star, MessageSquare, BookOpen, UsersRound } from "lucide-react";
@@ -15,8 +14,13 @@ import MyBooking from "./MyBooking";
 import OrganizeGroup from "./OrganizeGroup";
 import BookWithExpert from "./BookWithExpert";
 import { getCountryPackages } from "@/services/countryPackageService";
+import DestinationPackages from "./DestinationPackages";
 
-const Navbar = () => {
+interface NavbarProps {
+  onDestinationSelect?: (destination: string) => void;
+}
+
+const Navbar = ({ onDestinationSelect }: NavbarProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('destinations');
   const [selectedDestination, setSelectedDestination] = useState('all');
@@ -56,12 +60,21 @@ const Navbar = () => {
       if (testimonialsSection) {
         testimonialsSection.scrollIntoView({ behavior: 'smooth' });
       }
+    } else if (tabId === 'destinations') {
+      // Reset to show all destinations when clicking the main tab
+      setSelectedDestination('all');
+      if (onDestinationSelect) {
+        onDestinationSelect('all');
+      }
     }
   };
 
   const handleDestinationSelect = (destination: string) => {
     setSelectedDestination(destination);
     setActiveTab('destinations');
+    if (onDestinationSelect) {
+      onDestinationSelect(destination);
+    }
   };
 
   const getDestinationDisplayName = () => {
@@ -285,9 +298,9 @@ const Navbar = () => {
       {/* Conditionally render sections based on active tab */}
       {activeTab === 'booking' && <MyBooking />}
       {activeTab === 'group' && <OrganizeGroup />}
+      {activeTab === 'destinations' && <DestinationPackages selectedDestination={selectedDestination} />}
     </>
   );
 };
 
 export default Navbar;
-
