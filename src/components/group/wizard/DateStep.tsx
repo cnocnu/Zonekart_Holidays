@@ -2,7 +2,11 @@
 import React from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Thermometer, CheckCircle } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarIcon, Thermometer, CheckCircle } from "lucide-react";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 interface DateStepProps {
   formData: any;
@@ -51,10 +55,6 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
   };
 
   const months = generateMonths();
-
-  const dates = [
-    '15-18', '22-25', '29-02', '05-08', '12-15', '19-22', '26-29'
-  ];
 
   return (
     <div>
@@ -117,7 +117,7 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
                 onClick={() => updateFormData('month', month.id)}
               >
                 <CardContent className="p-4 text-center">
-                  <Calendar className="h-8 w-8 text-zonekart-blue mx-auto mb-2" />
+                  <CalendarIcon className="h-8 w-8 text-zonekart-blue mx-auto mb-2" />
                   <h4 className="font-semibold mb-1">{month.name}</h4>
                   <div className="flex items-center justify-center text-sm text-gray-600 mb-1">
                     <Thermometer className="h-4 w-4 mr-1" />
@@ -136,7 +136,7 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
         </div>
       )}
 
-      {/* Date Selection */}
+      {/* Date Selection with Calendar */}
       {formData.month && (
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
@@ -148,24 +148,32 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
               </div>
             )}
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
-            {dates.map((date) => (
-              <Button
-                key={date}
-                variant={formData.date === date ? "default" : "outline"}
-                onClick={() => updateFormData('date', date)}
-                className={`h-16 ${
-                  formData.date === date 
-                    ? 'bg-zonekart-blue hover:bg-zonekart-blue/90' 
-                    : 'hover:border-zonekart-blue hover:text-zonekart-blue'
-                }`}
-              >
-                <div className="text-center">
-                  <div className="text-sm font-semibold">{date}</div>
-                  <div className="text-xs opacity-75">4 Days</div>
-                </div>
-              </Button>
-            ))}
+          
+          <div className="flex justify-center">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "w-[280px] justify-start text-left font-normal h-12",
+                    !formData.date && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {formData.date ? format(new Date(formData.date), "PPP") : <span>Pick your travel date</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="center">
+                <Calendar
+                  mode="single"
+                  selected={formData.date ? new Date(formData.date) : undefined}
+                  onSelect={(date) => updateFormData('date', date?.toISOString())}
+                  disabled={(date) => date < new Date()}
+                  initialFocus
+                  className="p-3 pointer-events-auto"
+                />
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
       )}
@@ -176,7 +184,7 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
           <div className="flex items-center text-green-700">
             <CheckCircle className="h-5 w-5 mr-2" />
             <span className="font-medium">
-              Perfect! {months.find(m => m.id === formData.month)?.name} ({formData.date}) selected for {formData.destination}
+              Perfect! {months.find(m => m.id === formData.month)?.name} ({format(new Date(formData.date), "PPP")}) selected for {formData.destination}
             </span>
           </div>
           <p className="text-green-600 text-sm mt-1">
@@ -189,7 +197,7 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
       {!formData.destination && (
         <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
           <div className="flex items-center text-blue-700">
-            <Calendar className="h-5 w-5 mr-2" />
+            <CalendarIcon className="h-5 w-5 mr-2" />
             <span className="font-medium">Please select a destination to continue.</span>
           </div>
         </div>
