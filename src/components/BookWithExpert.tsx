@@ -224,6 +224,22 @@ ${roomDetails}`,
     );
   };
 
+  // Calculate the default month for the calendar based on selected month
+  const getCalendarDefaultMonth = () => {
+    if (!formData.travelMonth) return new Date();
+    
+    const currentYear = new Date().getFullYear();
+    const monthIndex = months.findIndex(m => m.name === formData.travelMonth);
+    
+    if (monthIndex === -1) return new Date();
+    
+    // Calculate the year based on current month and selected month
+    const currentMonth = new Date().getMonth();
+    const selectedYear = monthIndex < currentMonth ? currentYear + 1 : currentYear;
+    
+    return new Date(selectedYear, monthIndex, 1);
+  };
+
   const renderStep = () => {
     switch (currentStep) {
       case 1:
@@ -386,6 +402,7 @@ ${roomDetails}`,
                     selected={formData.travelDate}
                     onSelect={(date) => handleInputChange('travelDate', date)}
                     disabled={(date) => date < new Date()}
+                    defaultMonth={getCalendarDefaultMonth()}
                     initialFocus
                     className="pointer-events-auto"
                   />
