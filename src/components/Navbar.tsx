@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { MapPin, Calendar, Search, Phone, LogIn, ChevronDown, Globe, Users, Star, MessageSquare, BookOpen, UsersRound } from "lucide-react";
@@ -12,6 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import MyBooking from "./MyBooking";
 import OrganizeGroup from "./OrganizeGroup";
+import BookWithExpert from "./BookWithExpert";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -148,10 +148,7 @@ const Navbar = () => {
             
             {/* Enhanced Call to action */}
             <div className="hidden lg:flex items-center space-x-4">
-              <Button className="bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
-                <MapPin className="mr-2 h-4 w-4" /> 
-                Book with Expert
-              </Button>
+              <BookWithExpert triggerClassName="bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105" />
               
               <Link to="/admin/login">
                 <Button variant="outline" className="border-2 border-zonekart-blue/20 text-zonekart-blue hover:bg-zonekart-blue hover:text-white hover:border-zonekart-blue transition-all duration-300">
@@ -209,9 +206,7 @@ const Navbar = () => {
               </div>
               
               <div className="pt-4 border-t border-gray-100 space-y-3">
-                <Button className="w-full bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white shadow-lg">
-                  <MapPin className="mr-2 h-4 w-4" /> Book with Expert
-                </Button>
+                <BookWithExpert triggerClassName="w-full bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white shadow-lg" />
               </div>
             </div>
           </div>
