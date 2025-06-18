@@ -7,6 +7,7 @@ import HomePackagePreview from '@/components/HomePackagePreview';
 import Testimonials from '@/components/Testimonials';
 import InquiryForm from '@/components/InquiryForm';
 import Footer from '@/components/Footer';
+import DestinationPackages from '@/components/DestinationPackages';
 import { useQuery } from '@tanstack/react-query';
 import { getTourPackages } from '@/services/tourPackageService';
 import { getGoogleReviews } from '@/services/reviewsService';
@@ -50,7 +51,7 @@ const Index = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar onDestinationSelect={handleDestinationSelect} />
-      {showMainContent && (
+      {showMainContent ? (
         <>
           <Hero />
           <AboutUs />
@@ -60,6 +61,8 @@ const Index = () => {
           </div>
           <InquiryForm />
         </>
+      ) : (
+        <DestinationPackages selectedDestination={selectedDestination} />
       )}
       <Footer />
     </div>
