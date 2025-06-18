@@ -14,7 +14,6 @@ import MyBooking from "./MyBooking";
 import OrganizeGroup from "./OrganizeGroup";
 import BookWithExpert from "./BookWithExpert";
 import { getCountryPackages } from "@/services/countryPackageService";
-import DestinationPackages from "./DestinationPackages";
 
 interface NavbarProps {
   onDestinationSelect?: (destination: string) => void;
@@ -298,7 +297,6 @@ const Navbar = ({ onDestinationSelect }: NavbarProps) => {
       {/* Conditionally render sections based on active tab */}
       {activeTab === 'booking' && <MyBooking />}
       {activeTab === 'group' && <OrganizeGroup />}
-      {activeTab === 'destinations' && <DestinationPackages selectedDestination={selectedDestination} />}
     </>
   );
 };
