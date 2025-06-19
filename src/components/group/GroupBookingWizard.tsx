@@ -151,7 +151,7 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
       case 4: // Group Size
         return formData.rooms > 0 && formData.adults > 0 && validationErrors.length === 0;
       case 5: // Contact Details
-        return formData.fullName && formData.email && formData.phone;
+        return formData.fullName && formData.email && formData.phone && formData.phone.length === 10;
       default:
         return true;
     }

@@ -30,8 +30,8 @@ const UserDetailsStep = ({ formData, updateFormData }: UserDetailsStepProps) => 
             <Input
               id="name"
               type="text"
-              value={formData.name || ''}
-              onChange={(e) => updateFormData('name', e.target.value)}
+              value={formData.fullName || ''}
+              onChange={(e) => updateFormData('fullName', e.target.value)}
               placeholder="Enter your full name"
               className="h-12 text-base border-2 border-gray-200 rounded-lg focus:border-zonekart-blue focus:ring-2 focus:ring-zonekart-blue/20"
               required
@@ -59,7 +59,7 @@ const UserDetailsStep = ({ formData, updateFormData }: UserDetailsStepProps) => 
           <div className="space-y-2">
             <Label htmlFor="phone" className="text-base font-semibold flex items-center">
               <Phone className="h-5 w-5 mr-2 text-zonekart-blue" />
-              Phone Number *
+              Phone Number (10 digits) *
             </Label>
             <div className="flex">
               <div className="flex items-center bg-gray-100 border-2 border-r-0 border-gray-200 rounded-l-lg px-3">
@@ -69,12 +69,19 @@ const UserDetailsStep = ({ formData, updateFormData }: UserDetailsStepProps) => 
                 id="phone"
                 type="tel"
                 value={formData.phone || ''}
-                onChange={(e) => updateFormData('phone', e.target.value)}
-                placeholder="Enter your phone number"
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                  updateFormData('phone', value);
+                }}
+                placeholder="Enter 10-digit phone number"
                 className="h-12 text-base border-2 border-gray-200 rounded-r-lg rounded-l-none focus:border-zonekart-blue focus:ring-2 focus:ring-zonekart-blue/20"
+                maxLength={10}
                 required
               />
             </div>
+            {formData.phone && formData.phone.length !== 10 && (
+              <p className="text-sm text-red-600">Phone number must be exactly 10 digits</p>
+            )}
           </div>
 
           {/* Terms and Conditions */}
