@@ -9,20 +9,7 @@ export const groupBookingService = {
     console.log('Service: Starting createGroupBooking with data:', bookingData);
     
     try {
-      // Test connection first
-      const { data: testData, error: testError } = await supabase
-        .from('group_bookings')
-        .select('count(*)')
-        .limit(1);
-      
-      if (testError) {
-        console.error('Service: Connection test failed:', testError);
-        throw new Error(`Database connection failed: ${testError.message}`);
-      }
-      
-      console.log('Service: Connection test successful');
-
-      // Perform the insert
+      // Perform the insert directly without connection test
       const { data, error } = await supabase
         .from('group_bookings')
         .insert([bookingData])
