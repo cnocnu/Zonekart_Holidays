@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,8 +26,8 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
     destination: '',
     preferredMonth: '',
     travelDate: '',
-    cityOfOrigin: '',
-    travelDuration: '',
+    departureCity: '', // Changed from cityOfOrigin to match TripDetailsStep
+    duration: '', // Changed from travelDuration to match TripDetailsStep
     rooms: 1,
     adults: 2,
     children: 0,
@@ -98,8 +99,8 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
         destination: formData.destination,
         preferred_month: formData.preferredMonth,
         travel_date: formData.travelDate ? new Date(formData.travelDate).toISOString().split('T')[0] : null,
-        city_of_origin: formData.cityOfOrigin,
-        travel_duration: formData.travelDuration,
+        city_of_origin: formData.departureCity, // Map departureCity to city_of_origin
+        travel_duration: formData.duration, // Map duration to travel_duration
         group_type: formData.groupType,
         num_people: formData.adults + formData.children,
         num_rooms: formData.rooms,
@@ -137,7 +138,7 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
   const canProceed = () => {
     switch (currentStep) {
       case 1: // Trip Details
-        return formData.groupType && formData.preferredMonth && formData.travelDuration && formData.cityOfOrigin;
+        return formData.groupType && formData.preferredMonth && formData.duration && formData.departureCity;
       case 2: // Group Composition
         return formData.rooms > 0 && formData.adults > 0;
       case 3: // Destination
