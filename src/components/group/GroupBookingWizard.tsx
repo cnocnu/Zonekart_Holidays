@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,8 +23,8 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     destination: '',
-    preferredMonth: '',
-    travelDate: '',
+    month: '',
+    date: '',
     departureCity: '',
     duration: '',
     groupType: '',
@@ -96,8 +97,8 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
     try {
       const bookingData = {
         destination: formData.destination,
-        preferred_month: formData.preferredMonth,
-        travel_date: formData.travelDate ? new Date(formData.travelDate).toISOString().split('T')[0] : null,
+        preferred_month: formData.month,
+        travel_date: formData.date ? new Date(formData.date).toISOString().split('T')[0] : null,
         city_of_origin: formData.departureCity,
         travel_duration: formData.duration,
         group_type: formData.groupType,
@@ -139,7 +140,7 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
       case 1: // Select Destination
         return formData.destination;
       case 2: // Select Travel Month & Date
-        return formData.preferredMonth && formData.travelDate;
+        return formData.month && formData.date;
       case 3: // Trip Details
         return formData.departureCity && formData.duration && formData.groupType;
       case 4: // Group Size
