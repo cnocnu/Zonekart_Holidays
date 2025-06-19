@@ -36,6 +36,13 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
     phone: ''
   });
 
+  const updateFormData = (field: string, value: any) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
   const steps = [
     { 
       title: 'Trip Details', 
@@ -64,20 +71,13 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
     },
     { 
       title: 'Confirmation', 
-      component: <ConfirmationStep formData={formData} />,
+      component: <ConfirmationStep formData={formData} onBack={onBack} />,
       key: 'confirmation'
     }
   ];
 
   const totalSteps = steps.length;
   const progress = (currentStep / totalSteps) * 100;
-
-  const updateFormData = (field: string, value: any) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
 
   const nextStep = () => {
     if (currentStep < totalSteps) {
