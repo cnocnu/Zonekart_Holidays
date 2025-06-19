@@ -1,107 +1,86 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { ArrowLeft, ArrowRight, MapPin, Calendar, Users, CheckCircle, AlertCircle } from "lucide-react";
-import DestinationStep from './wizard/DestinationStep';
-import DateStep from './wizard/DateStep';
+import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 import TripDetailsStep from './wizard/TripDetailsStep';
 import GroupCompositionStep from './wizard/GroupCompositionStep';
+import DateStep from './wizard/DateStep';
 import UserDetailsStep from './wizard/UserDetailsStep';
 import ConfirmationStep from './wizard/ConfirmationStep';
+import DestinationStep from './wizard/DestinationStep';
+import { groupBookingService } from '@/services/groupBookingService';
 
 interface GroupBookingWizardProps {
   onBack: () => void;
 }
 
 const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
+  const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
-    destination: '',
-    month: '',
-    date: '',
-    departureCity: '',
-    duration: '',
     groupType: '',
+    destination: '',
+    preferredMonth: '',
+    travelDate: '',
+    cityOfOrigin: '',
+    travelDuration: '',
     rooms: 1,
     adults: 2,
     children: 0,
     childrenAges: [] as number[],
-    name: '',
+    fullName: '',
     email: '',
-    phone: '',
-    agreeToTerms: false
+    phone: ''
   });
 
-  const totalSteps = 6;
-
   const steps = [
-    { id: 1, title: 'Destination', icon: MapPin },
-    { id: 2, title: 'Travel Date', icon: Calendar },
-    { id: 3, title: 'Trip Details', icon: Users },
-    { id: 4, title: 'Group Size', icon: Users },
-    { id: 5, title: 'Your Details', icon: Users },
-    { id: 6, title: 'Confirmation', icon: CheckCircle }
+    { 
+      title: 'Trip Details', 
+      component: <TripDetailsStep formData={formData} updateFormData={updateFormData} />,
+      key: 'trip-details'
+    },
+    { 
+      title: 'Group Size', 
+      component: <GroupCompositionStep formData={formData} updateFormData={updateFormData} />,
+      key: 'group-composition'
+    },
+    { 
+      title: 'Destination', 
+      component: <DestinationStep formData={formData} updateFormData={updateFormData} />,
+      key: 'destination'
+    },
+    { 
+      title: 'Travel Dates', 
+      component: <DateStep formData={formData} updateFormData={updateFormData} />,
+      key: 'dates'
+    },
+    { 
+      title: 'Contact Details', 
+      component: <UserDetailsStep formData={formData} updateFormData={updateFormData} />,
+      key: 'contact'
+    },
+    { 
+      title: 'Confirmation', 
+      component: <ConfirmationStep formData={formData} />,
+      key: 'confirmation'
+    }
   ];
 
+  const totalSteps = steps.length;
+  const progress = (currentStep / totalSteps) * 100;
+
   const updateFormData = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  // Validation logic for each step
-  const canProceedToNextStep = () => {
-    switch (currentStep) {
-      case 1:
-        return !!formData.destination;
-      case 2:
-        return !!formData.destination && !!formData.month && !!formData.date;
-      case 3:
-        return !!formData.departureCity && !!formData.duration && !!formData.groupType;
-      case 4:
-        return true; // Group composition is optional or has defaults
-      case 5:
-        return !!formData.name && !!formData.email && !!formData.phone && formData.agreeToTerms;
-      default:
-        return true;
-    }
-  };
-
-  const getValidationMessage = () => {
-    switch (currentStep) {
-      case 1:
-        if (!formData.destination) {
-          return "Oops! You need to pick a destination before moving to the next step.";
-        }
-        break;
-      case 2:
-        if (!formData.destination) {
-          return "Please select a destination to continue planning your group trip.";
-        }
-        if (!formData.month) {
-          return "Please select your travel month to continue.";
-        }
-        if (!formData.date) {
-          return "Please select your travel dates to continue.";
-        }
-        break;
-      case 3:
-        if (!formData.departureCity || !formData.duration || !formData.groupType) {
-          return "Let's make sure we have all the details—please finish this step first.";
-        }
-        break;
-      case 5:
-        if (!formData.name || !formData.email || !formData.phone || !formData.agreeToTerms) {
-          return "You're just a step away! Complete this section to unlock the next.";
-        }
-        break;
-    }
-    return null;
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
 
   const nextStep = () => {
-    if (currentStep < totalSteps && canProceedToNextStep()) {
+    if (currentStep < totalSteps) {
       setCurrentStep(currentStep + 1);
     }
   };
@@ -112,120 +91,127 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
     }
   };
 
-  const renderStepContent = () => {
-    switch (currentStep) {
-      case 1:
-        return <DestinationStep formData={formData} updateFormData={updateFormData} />;
-      case 2:
-        return <DateStep formData={formData} updateFormData={updateFormData} />;
-      case 3:
-        return <TripDetailsStep formData={formData} updateFormData={updateFormData} />;
-      case 4:
-        return <GroupCompositionStep formData={formData} updateFormData={updateFormData} />;
-      case 5:
-        return <UserDetailsStep formData={formData} updateFormData={updateFormData} />;
-      case 6:
-        return <ConfirmationStep formData={formData} onBack={onBack} />;
-      default:
-        return <div>Invalid step</div>;
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    try {
+      const bookingData = {
+        destination: formData.destination,
+        preferred_month: formData.preferredMonth,
+        travel_date: formData.travelDate ? new Date(formData.travelDate).toISOString().split('T')[0] : null,
+        city_of_origin: formData.cityOfOrigin,
+        travel_duration: formData.travelDuration,
+        group_type: formData.groupType,
+        num_people: formData.adults + formData.children,
+        num_rooms: formData.rooms,
+        num_adults: formData.adults,
+        num_children: formData.children,
+        full_name: formData.fullName,
+        email: formData.email,
+        phone: formData.phone
+      };
+
+      await groupBookingService.createGroupBooking(bookingData);
+      
+      toast({
+        title: "Booking Request Submitted!",
+        description: "We've received your group booking request. Our team will contact you within 24 hours.",
+      });
+
+      // Reset form and go back to main page
+      setTimeout(() => {
+        onBack();
+      }, 2000);
+
+    } catch (error) {
+      console.error('Error submitting booking:', error);
+      toast({
+        title: "Submission Failed",
+        description: "There was an error submitting your booking request. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const validationMessage = getValidationMessage();
+  const canProceed = () => {
+    switch (currentStep) {
+      case 1: // Trip Details
+        return formData.groupType && formData.preferredMonth && formData.travelDuration && formData.cityOfOrigin;
+      case 2: // Group Composition
+        return formData.rooms > 0 && formData.adults > 0;
+      case 3: // Destination
+        return formData.destination;
+      case 4: // Travel Dates
+        return formData.travelDate;
+      case 5: // Contact Details
+        return formData.fullName && formData.email && formData.phone;
+      default:
+        return true;
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-zonekart-light-blue/10 to-zonekart-teal/5 py-8 px-4">
-      <div className="container mx-auto max-w-4xl">
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="container mx-auto max-w-4xl px-4">
         {/* Header */}
-        <div className="mb-8">
+        <div className="flex items-center mb-8">
           <Button
-            variant="outline"
+            variant="ghost"
             onClick={onBack}
-            className="mb-4"
+            className="mr-4"
           >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Group Planning
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back
           </Button>
-          
-          <h1 className="text-3xl font-bold text-center mb-6">
-            Plan Your Group Trip
-          </h1>
-          
-          {/* Progress Indicator */}
-          <div className="flex items-center justify-center mb-8">
-            {steps.map((step, index) => (
-              <div key={step.id} className="flex items-center">
-                <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${
-                  currentStep >= step.id 
-                    ? 'bg-zonekart-blue border-zonekart-blue text-white' 
-                    : 'border-gray-300 text-gray-500'
-                }`}>
-                  {currentStep > step.id ? (
-                    <CheckCircle className="h-5 w-5" />
-                  ) : (
-                    <step.icon className="h-5 w-5" />
-                  )}
-                </div>
-                {index < steps.length - 1 && (
-                  <div className={`w-12 h-0.5 mx-2 ${
-                    currentStep > step.id ? 'bg-zonekart-blue' : 'bg-gray-300'
-                  }`} />
-                )}
-              </div>
-            ))}
-          </div>
-          
-          <div className="text-center">
-            <p className="text-gray-600">
-              Step {currentStep} of {totalSteps}: {steps[currentStep - 1]?.title}
-            </p>
+          <div className="flex-1">
+            <h1 className="text-3xl font-bold text-gray-900">Group Booking Request</h1>
+            <p className="text-gray-600 mt-2">Step {currentStep} of {totalSteps}: {steps[currentStep - 1].title}</p>
           </div>
         </div>
 
+        {/* Progress Bar */}
+        <div className="mb-8">
+          <Progress value={progress} className="h-2" />
+        </div>
+
         {/* Step Content */}
-        <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl">
+        <Card className="mb-8">
           <CardContent className="p-8">
-            {renderStepContent()}
+            {steps[currentStep - 1].component}
           </CardContent>
         </Card>
 
-        {/* Validation Message */}
-        {validationMessage && (
-          <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-            <div className="flex items-center text-amber-700">
-              <AlertCircle className="h-5 w-5 mr-2" />
-              <span className="font-medium">{validationMessage}</span>
-            </div>
-          </div>
-        )}
-
-        {/* Navigation Buttons */}
-        {currentStep < totalSteps && (
-          <div className="flex justify-between mt-8">
+        {/* Navigation */}
+        <div className="flex justify-between">
+          <Button
+            variant="outline"
+            onClick={prevStep}
+            disabled={currentStep === 1}
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Previous
+          </Button>
+          
+          {currentStep === totalSteps ? (
             <Button
-              variant="outline"
-              onClick={prevStep}
-              disabled={currentStep === 1}
-              className="px-6"
+              onClick={handleSubmit}
+              disabled={!canProceed() || isSubmitting}
+              className="bg-zonekart-blue hover:bg-zonekart-blue/90"
             >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Previous
+              {isSubmitting ? 'Submitting...' : 'Submit Request'}
             </Button>
-            
+          ) : (
             <Button
               onClick={nextStep}
-              disabled={!canProceedToNextStep()}
-              className={`px-6 ${
-                canProceedToNextStep() 
-                  ? 'bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white' 
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              }`}
+              disabled={!canProceed()}
+              className="bg-zonekart-blue hover:bg-zonekart-blue/90"
             >
               Next
-              <ArrowRight className="ml-2 h-4 w-4" />
+              <ArrowRight className="h-4 w-4 ml-2" />
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

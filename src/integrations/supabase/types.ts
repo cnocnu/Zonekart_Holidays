@@ -190,6 +190,60 @@ export type Database = {
         }
         Relationships: []
       }
+      group_bookings: {
+        Row: {
+          city_of_origin: string | null
+          created_at: string
+          destination: string
+          email: string
+          full_name: string
+          group_type: string | null
+          id: string
+          num_adults: number | null
+          num_children: number | null
+          num_people: number | null
+          num_rooms: number | null
+          phone: string | null
+          preferred_month: string | null
+          travel_date: string | null
+          travel_duration: string | null
+        }
+        Insert: {
+          city_of_origin?: string | null
+          created_at?: string
+          destination: string
+          email: string
+          full_name: string
+          group_type?: string | null
+          id?: string
+          num_adults?: number | null
+          num_children?: number | null
+          num_people?: number | null
+          num_rooms?: number | null
+          phone?: string | null
+          preferred_month?: string | null
+          travel_date?: string | null
+          travel_duration?: string | null
+        }
+        Update: {
+          city_of_origin?: string | null
+          created_at?: string
+          destination?: string
+          email?: string
+          full_name?: string
+          group_type?: string | null
+          id?: string
+          num_adults?: number | null
+          num_children?: number | null
+          num_people?: number | null
+          num_rooms?: number | null
+          phone?: string | null
+          preferred_month?: string | null
+          travel_date?: string | null
+          travel_duration?: string | null
+        }
+        Relationships: []
+      }
       inquiries: {
         Row: {
           created_at: string
