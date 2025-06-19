@@ -138,8 +138,8 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
     switch (currentStep) {
       case 1: // Destination
         return formData.destination;
-      case 2: // Trip Details
-        return formData.groupType && formData.preferredMonth && formData.duration && formData.departureCity;
+      case 2: // Trip Details - Fixed to check the fields that TripDetailsStep actually sets
+        return formData.groupType && formData.duration && formData.departureCity;
       case 3: // Group Composition
         return formData.rooms > 0 && formData.adults > 0;
       case 4: // Travel Dates
