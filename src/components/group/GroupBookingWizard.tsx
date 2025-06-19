@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -46,6 +45,11 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
 
   const steps = [
     { 
+      title: 'Destination', 
+      component: <DestinationStep formData={formData} updateFormData={updateFormData} />,
+      key: 'destination'
+    },
+    { 
       title: 'Trip Details', 
       component: <TripDetailsStep formData={formData} updateFormData={updateFormData} />,
       key: 'trip-details'
@@ -54,11 +58,6 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
       title: 'Group Size', 
       component: <GroupCompositionStep formData={formData} updateFormData={updateFormData} />,
       key: 'group-composition'
-    },
-    { 
-      title: 'Destination', 
-      component: <DestinationStep formData={formData} updateFormData={updateFormData} />,
-      key: 'destination'
     },
     { 
       title: 'Travel Dates', 
@@ -137,12 +136,12 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
 
   const canProceed = () => {
     switch (currentStep) {
-      case 1: // Trip Details
-        return formData.groupType && formData.preferredMonth && formData.duration && formData.departureCity;
-      case 2: // Group Composition
-        return formData.rooms > 0 && formData.adults > 0;
-      case 3: // Destination
+      case 1: // Destination
         return formData.destination;
+      case 2: // Trip Details
+        return formData.groupType && formData.preferredMonth && formData.duration && formData.departureCity;
+      case 3: // Group Composition
+        return formData.rooms > 0 && formData.adults > 0;
       case 4: // Travel Dates
         return formData.travelDate;
       case 5: // Contact Details
