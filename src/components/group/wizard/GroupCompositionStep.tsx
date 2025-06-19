@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -9,9 +8,10 @@ import { Users, Plus, Minus, Baby, AlertCircle } from "lucide-react";
 interface GroupCompositionStepProps {
   formData: any;
   updateFormData: (field: string, value: any) => void;
+  updateValidationErrors?: (errors: string[]) => void;
 }
 
-const GroupCompositionStep = ({ formData, updateFormData }: GroupCompositionStepProps) => {
+const GroupCompositionStep = ({ formData, updateFormData, updateValidationErrors }: GroupCompositionStepProps) => {
   const [validationErrors, setValidationErrors] = React.useState<string[]>([]);
 
   const validateGroupComposition = () => {
@@ -63,6 +63,12 @@ const GroupCompositionStep = ({ formData, updateFormData }: GroupCompositionStep
     }
 
     setValidationErrors(errors);
+    
+    // Update parent component with validation errors
+    if (updateValidationErrors) {
+      updateValidationErrors(errors);
+    }
+    
     return errors.length === 0;
   };
 

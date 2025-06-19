@@ -21,6 +21,7 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
   const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [formData, setFormData] = useState({
     destination: '',
     month: '',
@@ -44,6 +45,10 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
     }));
   };
 
+  const updateValidationErrors = (errors: string[]) => {
+    setValidationErrors(errors);
+  };
+
   const steps = [
     { 
       title: 'Select Destination', 
@@ -62,7 +67,7 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
     },
     { 
       title: 'Group Size', 
-      component: <GroupCompositionStep formData={formData} updateFormData={updateFormData} />,
+      component: <GroupCompositionStep formData={formData} updateFormData={updateFormData} updateValidationErrors={updateValidationErrors} />,
       key: 'group-composition'
     },
     { 
@@ -144,7 +149,7 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
       case 3: // Trip Details
         return formData.departureCity && formData.duration && formData.groupType;
       case 4: // Group Size
-        return formData.rooms > 0 && formData.adults > 0;
+        return formData.rooms > 0 && formData.adults > 0 && validationErrors.length === 0;
       case 5: // Contact Details
         return formData.fullName && formData.email && formData.phone;
       default:
