@@ -49,6 +49,50 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
     setValidationErrors(errors);
   };
 
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    try {
+      const bookingData = {
+        destination: formData.destination,
+        preferred_month: formData.month,
+        travel_date: formData.date ? new Date(formData.date).toISOString().split('T')[0] : null,
+        city_of_origin: formData.departureCity,
+        travel_duration: formData.duration,
+        group_type: formData.groupType,
+        num_people: formData.adults + formData.children,
+        num_rooms: formData.rooms,
+        num_adults: formData.adults,
+        num_children: formData.children,
+        full_name: formData.fullName,
+        email: formData.email,
+        phone: formData.phone
+      };
+
+      console.log('Submitting booking data:', bookingData);
+      await groupBookingService.createGroupBooking(bookingData);
+      
+      toast({
+        title: "Booking Request Submitted!",
+        description: "We've received your group booking request. Our team will contact you within 24 hours.",
+      });
+
+      // Reset form and go back to main page
+      setTimeout(() => {
+        onBack();
+      }, 2000);
+
+    } catch (error) {
+      console.error('Error submitting booking:', error);
+      toast({
+        title: "Submission Failed",
+        description: "There was an error submitting your booking request. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const steps = [
     { 
       title: 'Select Destination', 
@@ -77,7 +121,7 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
     },
     { 
       title: 'Confirmation', 
-      component: <ConfirmationStep formData={formData} onBack={onBack} />,
+      component: <ConfirmationStep formData={formData} onSubmit={handleSubmit} isSubmitting={isSubmitting} />,
       key: 'confirmation'
     }
   ];
@@ -94,49 +138,6 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
   const prevStep = () => {
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1);
-    }
-  };
-
-  const handleSubmit = async () => {
-    setIsSubmitting(true);
-    try {
-      const bookingData = {
-        destination: formData.destination,
-        preferred_month: formData.month,
-        travel_date: formData.date ? new Date(formData.date).toISOString().split('T')[0] : null,
-        city_of_origin: formData.departureCity,
-        travel_duration: formData.duration,
-        group_type: formData.groupType,
-        num_people: formData.adults + formData.children,
-        num_rooms: formData.rooms,
-        num_adults: formData.adults,
-        num_children: formData.children,
-        full_name: formData.fullName,
-        email: formData.email,
-        phone: formData.phone
-      };
-
-      await groupBookingService.createGroupBooking(bookingData);
-      
-      toast({
-        title: "Booking Request Submitted!",
-        description: "We've received your group booking request. Our team will contact you within 24 hours.",
-      });
-
-      // Reset form and go back to main page
-      setTimeout(() => {
-        onBack();
-      }, 2000);
-
-    } catch (error) {
-      console.error('Error submitting booking:', error);
-      toast({
-        title: "Submission Failed",
-        description: "There was an error submitting your booking request. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -189,25 +190,17 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
         </Card>
 
         {/* Navigation */}
-        <div className="flex justify-between">
-          <Button
-            variant="outline"
-            onClick={prevStep}
-            disabled={currentStep === 1}
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Previous
-          </Button>
-          
-          {currentStep === totalSteps ? (
+        {currentStep < totalSteps && (
+          <div className="flex justify-between">
             <Button
-              onClick={handleSubmit}
-              disabled={!canProceed() || isSubmitting}
-              className="bg-zonekart-blue hover:bg-zonekart-blue/90"
+              variant="outline"
+              onClick={prevStep}
+              disabled={currentStep === 1}
             >
-              {isSubmitting ? 'Submitting...' : 'Submit Request'}
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Previous
             </Button>
-          ) : (
+            
             <Button
               onClick={nextStep}
               disabled={!canProceed()}
@@ -216,8 +209,8 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
               Next
               <ArrowRight className="h-4 w-4 ml-2" />
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -6,19 +6,11 @@ import { CheckCircle, MapPin, Calendar, Users, Clock, Mail, Phone, ArrowRight } 
 
 interface ConfirmationStepProps {
   formData: any;
-  onBack: () => void;
+  onSubmit: () => void;
+  isSubmitting: boolean;
 }
 
-const ConfirmationStep = ({ formData, onBack }: ConfirmationStepProps) => {
-  const handleSubmit = () => {
-    // Here you would typically submit the form data to your backend
-    console.log('Group booking request submitted:', formData);
-    
-    // For now, we'll show an alert and go back to the main page
-    alert('Thank you! Your group booking request has been submitted. Our team will contact you within 24 hours.');
-    onBack();
-  };
-
+const ConfirmationStep = ({ formData, onSubmit, isSubmitting }: ConfirmationStepProps) => {
   return (
     <div>
       <div className="text-center mb-8">
@@ -118,7 +110,7 @@ const ConfirmationStep = ({ formData, onBack }: ConfirmationStepProps) => {
                 <Users className="h-5 w-5 text-purple-600 mr-3" />
                 <div>
                   <p className="text-sm text-gray-600">Name</p>
-                  <p className="font-semibold">{formData.name}</p>
+                  <p className="font-semibold">{formData.fullName}</p>
                 </div>
               </div>
               <div className="flex items-center">
@@ -172,10 +164,11 @@ const ConfirmationStep = ({ formData, onBack }: ConfirmationStepProps) => {
         {/* Submit Button */}
         <div className="text-center pt-6">
           <Button
-            onClick={handleSubmit}
+            onClick={onSubmit}
+            disabled={isSubmitting}
             className="bg-gradient-to-r from-zonekart-coral to-zonekart-sunset hover:from-zonekart-sunset hover:to-zonekart-coral text-white text-lg px-12 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
           >
-            Submit Group Request
+            {isSubmitting ? 'Submitting...' : 'Submit Group Request'}
             <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
           <p className="text-sm text-gray-500 mt-3">
