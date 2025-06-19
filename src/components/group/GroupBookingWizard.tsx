@@ -49,25 +49,45 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
   };
 
   const handleSubmit = async () => {
+    console.log('Starting submission process...');
     setIsSubmitting(true);
+    
     try {
+      // Validate required fields before submission
+      const requiredFields = ['destination', 'fullName', 'email'];
+      const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData]);
+      
+      if (missingFields.length > 0) {
+        console.error('Missing required fields:', missingFields);
+        throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
+      }
+
+      // Prepare booking data with proper type conversion
       const bookingData = {
-        destination: formData.destination,
-        preferred_month: formData.month,
-        travel_date: formData.date ? new Date(formData.date).toISOString().split('T')[0] : null,
-        city_of_origin: formData.departureCity,
-        travel_duration: formData.duration,
-        group_type: formData.groupType,
-        num_people: formData.adults + formData.children,
-        num_rooms: formData.rooms,
-        num_adults: formData.adults,
-        num_children: formData.children,
-        full_name: formData.fullName,
-        email: formData.email,
-        phone: formData.phone
+        destination: formData.destination.trim(),
+        preferred_month: formData.month || null,
+        travel_date: formData.date ? formData.date : null, // Keep as string for date field
+        city_of_origin: formData.departureCity || null,
+        travel_duration: formData.duration || null,
+        group_type: formData.groupType || null,
+        num_people: Number(formData.adults) + Number(formData.children),
+        num_rooms: Number(formData.rooms),
+        num_adults: Number(formData.adults),
+        num_children: Number(formData.children),
+        full_name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone ? formData.phone.trim() : null
       };
 
       console.log('Submitting booking data:', bookingData);
+      console.log('Data types check:', {
+        destination: typeof bookingData.destination,
+        travel_date: typeof bookingData.travel_date,
+        num_people: typeof bookingData.num_people,
+        full_name: typeof bookingData.full_name,
+        email: typeof bookingData.email
+      });
+
       const result = await groupBookingService.createGroupBooking(bookingData);
       console.log('Booking submitted successfully:', result);
       
@@ -82,19 +102,32 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
       }, 3000);
 
     } catch (error) {
-      console.error('Error submitting booking:', error);
+      console.error('Detailed error submitting booking:', error);
+      console.error('Error type:', typeof error);
+      console.error('Error object:', JSON.stringify(error, null, 2));
       
       // More detailed error messaging
       let errorMessage = "There was an error submitting your booking request. Please try again.";
       
-      if (error && typeof error === 'object' && 'message' in error) {
-        const errorObj = error as { message: string; code?: string };
+      if (error && typeof error === 'object') {
+        const errorObj = error as any;
+        console.log('Error details:', {
+          message: errorObj.message,
+          code: errorObj.code,
+          details: errorObj.details,
+          hint: errorObj.hint
+        });
+        
         if (errorObj.code === '23505') {
           errorMessage = "A booking with these details already exists. Please modify your request.";
-        } else if (errorObj.message.includes('network')) {
+        } else if (errorObj.code === '42501') {
+          errorMessage = "Permission denied. Please try again or contact support.";
+        } else if (errorObj.message?.includes('network')) {
           errorMessage = "Network error. Please check your internet connection and try again.";
-        } else if (errorObj.message.includes('validation')) {
+        } else if (errorObj.message?.includes('validation')) {
           errorMessage = "Please check all required fields are filled correctly.";
+        } else if (errorObj.message) {
+          errorMessage = `Error: ${errorObj.message}`;
         }
       }
       
