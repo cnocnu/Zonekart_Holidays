@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,12 +22,12 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
-    groupType: '',
     destination: '',
     preferredMonth: '',
     travelDate: '',
-    departureCity: '', // Changed from cityOfOrigin to match TripDetailsStep
-    duration: '', // Changed from travelDuration to match TripDetailsStep
+    departureCity: '',
+    duration: '',
+    groupType: '',
     rooms: 1,
     adults: 2,
     children: 0,
@@ -45,9 +46,19 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
 
   const steps = [
     { 
-      title: 'Destination', 
+      title: 'Select Destination', 
       component: <DestinationStep formData={formData} updateFormData={updateFormData} />,
       key: 'destination'
+    },
+    { 
+      title: 'Select Travel Month', 
+      component: <DateStep formData={formData} updateFormData={updateFormData} stepType="month" />,
+      key: 'travel-month'
+    },
+    { 
+      title: 'Select Travel Date', 
+      component: <DateStep formData={formData} updateFormData={updateFormData} stepType="date" />,
+      key: 'travel-date'
     },
     { 
       title: 'Trip Details', 
@@ -58,11 +69,6 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
       title: 'Group Size', 
       component: <GroupCompositionStep formData={formData} updateFormData={updateFormData} />,
       key: 'group-composition'
-    },
-    { 
-      title: 'Travel Dates', 
-      component: <DateStep formData={formData} updateFormData={updateFormData} />,
-      key: 'dates'
     },
     { 
       title: 'Contact Details', 
@@ -98,8 +104,8 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
         destination: formData.destination,
         preferred_month: formData.preferredMonth,
         travel_date: formData.travelDate ? new Date(formData.travelDate).toISOString().split('T')[0] : null,
-        city_of_origin: formData.departureCity, // Map departureCity to city_of_origin
-        travel_duration: formData.duration, // Map duration to travel_duration
+        city_of_origin: formData.departureCity,
+        travel_duration: formData.duration,
         group_type: formData.groupType,
         num_people: formData.adults + formData.children,
         num_rooms: formData.rooms,
@@ -136,15 +142,17 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
 
   const canProceed = () => {
     switch (currentStep) {
-      case 1: // Destination
+      case 1: // Select Destination
         return formData.destination;
-      case 2: // Trip Details - Fixed to check the fields that TripDetailsStep actually sets
-        return formData.groupType && formData.duration && formData.departureCity;
-      case 3: // Group Composition
-        return formData.rooms > 0 && formData.adults > 0;
-      case 4: // Travel Dates
+      case 2: // Select Travel Month
+        return formData.preferredMonth;
+      case 3: // Select Travel Date
         return formData.travelDate;
-      case 5: // Contact Details
+      case 4: // Trip Details
+        return formData.departureCity && formData.duration && formData.groupType;
+      case 5: // Group Size
+        return formData.rooms > 0 && formData.adults > 0;
+      case 6: // Contact Details
         return formData.fullName && formData.email && formData.phone;
       default:
         return true;
