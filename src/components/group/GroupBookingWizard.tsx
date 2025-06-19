@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -69,23 +68,39 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
       };
 
       console.log('Submitting booking data:', bookingData);
-      await groupBookingService.createGroupBooking(bookingData);
+      const result = await groupBookingService.createGroupBooking(bookingData);
+      console.log('Booking submitted successfully:', result);
       
       toast({
-        title: "Booking Request Submitted!",
-        description: "We've received your group booking request. Our team will contact you within 24 hours.",
+        title: "🎉 Booking Request Submitted Successfully!",
+        description: "We've received your group booking request. Our travel expert will contact you within 2 hours to discuss your customized itinerary.",
       });
 
-      // Reset form and go back to main page
+      // Reset form and go back to main page after showing success message
       setTimeout(() => {
         onBack();
-      }, 2000);
+      }, 3000);
 
     } catch (error) {
       console.error('Error submitting booking:', error);
+      
+      // More detailed error messaging
+      let errorMessage = "There was an error submitting your booking request. Please try again.";
+      
+      if (error && typeof error === 'object' && 'message' in error) {
+        const errorObj = error as { message: string; code?: string };
+        if (errorObj.code === '23505') {
+          errorMessage = "A booking with these details already exists. Please modify your request.";
+        } else if (errorObj.message.includes('network')) {
+          errorMessage = "Network error. Please check your internet connection and try again.";
+        } else if (errorObj.message.includes('validation')) {
+          errorMessage = "Please check all required fields are filled correctly.";
+        }
+      }
+      
       toast({
-        title: "Submission Failed",
-        description: "There was an error submitting your booking request. Please try again.",
+        title: "❌ Submission Failed",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
