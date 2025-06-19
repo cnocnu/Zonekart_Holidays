@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -51,14 +50,9 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
       key: 'destination'
     },
     { 
-      title: 'Select Travel Month', 
-      component: <DateStep formData={formData} updateFormData={updateFormData} stepType="month" />,
-      key: 'travel-month'
-    },
-    { 
-      title: 'Select Travel Date', 
-      component: <DateStep formData={formData} updateFormData={updateFormData} stepType="date" />,
-      key: 'travel-date'
+      title: 'Select Travel Month & Date', 
+      component: <DateStep formData={formData} updateFormData={updateFormData} />,
+      key: 'travel-dates'
     },
     { 
       title: 'Trip Details', 
@@ -144,15 +138,13 @@ const GroupBookingWizard = ({ onBack }: GroupBookingWizardProps) => {
     switch (currentStep) {
       case 1: // Select Destination
         return formData.destination;
-      case 2: // Select Travel Month
-        return formData.preferredMonth;
-      case 3: // Select Travel Date
-        return formData.travelDate;
-      case 4: // Trip Details
+      case 2: // Select Travel Month & Date
+        return formData.preferredMonth && formData.travelDate;
+      case 3: // Trip Details
         return formData.departureCity && formData.duration && formData.groupType;
-      case 5: // Group Size
+      case 4: // Group Size
         return formData.rooms > 0 && formData.adults > 0;
-      case 6: // Contact Details
+      case 5: // Contact Details
         return formData.fullName && formData.email && formData.phone;
       default:
         return true;
