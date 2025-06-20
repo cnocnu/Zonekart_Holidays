@@ -1,208 +1,124 @@
 
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { getTourPackages, getTourPackagesByDestination } from '@/services/tourPackageService';
+import { getTourPackages, TourPackageFromDB } from '@/services/tourPackageService';
+import { getCountryByName, getAllCountries, CountryDestination } from '@/services/destinationsService';
 import PackageCard from './PackageCard';
-import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowUpDown, Filter, MapPin } from 'lucide-react';
+import CountryCard from './CountryCard';
+import { toast } from 'sonner';
 
 interface DestinationPackagesProps {
   selectedDestination: string;
 }
 
-const DestinationPackages: React.FC<DestinationPackagesProps> = ({ selectedDestination }) => {
-  const [sortBy, setSortBy] = useState<'price-asc' | 'price-desc' | 'duration'>('price-asc');
-  const [filterDuration, setFilterDuration] = useState<string>('all');
+const DestinationPackages = ({ selectedDestination }: DestinationPackagesProps) => {
+  const [showCountryData, setShowCountryData] = useState(false);
 
-  // Fetch packages based on selected destination
-  const { data: packages = [], isLoading, error } = useQuery({
+  // Query for tour packages (existing functionality)
+  const { 
+    data: packages = [], 
+    isLoading: packagesLoading, 
+    error: packagesError 
+  } = useQuery({
     queryKey: ['tourPackages', selectedDestination],
-    queryFn: () => {
-      if (selectedDestination === 'all') {
-        return getTourPackages();
-      } else {
-        return getTourPackagesByDestination(selectedDestination);
-      }
-    },
+    queryFn: getTourPackages,
+    enabled: !showCountryData,
   });
 
-  // Filter and sort packages
-  const filteredAndSortedPackages = React.useMemo(() => {
-    let filtered = [...packages];
-
-    // Filter by duration
-    if (filterDuration !== 'all') {
-      filtered = filtered.filter(pkg => {
-        const nights = parseInt(pkg.duration_nights);
-        switch (filterDuration) {
-          case '2-4':
-            return nights >= 2 && nights <= 4;
-          case '4-6':
-            return nights >= 4 && nights <= 6;
-          case '6+':
-            return nights >= 6;
-          default:
-            return true;
-        }
-      });
-    }
-
-    // Sort packages
-    filtered.sort((a, b) => {
-      switch (sortBy) {
-        case 'price-asc':
-          return a.price_in_inr - b.price_in_inr;
-        case 'price-desc':
-          return b.price_in_inr - a.price_in_inr;
-        case 'duration':
-          return parseInt(a.duration_nights) - parseInt(b.duration_nights);
-        default:
-          return 0;
+  // Query for country data (new functionality)
+  const { 
+    data: countryData, 
+    isLoading: countryLoading, 
+    error: countryError 
+  } = useQuery({
+    queryKey: ['countryDestination', selectedDestination],
+    queryFn: async () => {
+      if (selectedDestination === 'all') {
+        return await getAllCountries();
+      } else {
+        const country = await getCountryByName(selectedDestination);
+        return country ? [country] : [];
       }
-    });
+    },
+    enabled: showCountryData,
+  });
 
-    return filtered;
-  }, [packages, sortBy, filterDuration]);
+  // Determine which data to show based on destination selection
+  useEffect(() => {
+    // Show country data for specific destinations that exist in countries table
+    const countryDestinations = ['bali', 'singapore', 'thailand', 'vietnam', 'armenia', 'dubai'];
+    setShowCountryData(countryDestinations.includes(selectedDestination.toLowerCase()) || selectedDestination === 'all');
+  }, [selectedDestination]);
 
-  if (isLoading) {
-    return (
-      <section className="py-16 bg-gradient-to-br from-zonekart-light-blue/30 to-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-zonekart-blue mx-auto"></div>
-            <p className="mt-4 text-zonekart-dark-gray">Loading tour packages...</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  // Filter packages for tour package display
+  const filteredPackages = selectedDestination === "all" 
+    ? packages 
+    : packages.filter(pkg => 
+        pkg.destination.toLowerCase().includes(selectedDestination.toLowerCase())
+      );
 
-  if (error) {
-    return (
-      <section className="py-16 bg-gradient-to-br from-zonekart-light-blue/30 to-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center">
-            <p className="text-red-600">Error loading tour packages. Please try again.</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  // Handle loading states
+  const isLoading = showCountryData ? countryLoading : packagesLoading;
+  const error = showCountryData ? countryError : packagesError;
+  const dataToShow = showCountryData ? countryData : filteredPackages;
+
+  // Handle errors
+  useEffect(() => {
+    if (error) {
+      console.error("Error fetching destination data:", error);
+      toast.error("Failed to load destination information");
+    }
+  }, [error]);
 
   return (
-    <section className="py-16 bg-gradient-to-br from-zonekart-light-blue/30 to-white min-h-screen">
+    <section className="section-padding bg-gradient-to-b from-white to-gray-50">
       <div className="container mx-auto px-4">
-        {/* Header */}
         <div className="text-center mb-12">
-          <div className="flex items-center justify-center mb-4">
-            <MapPin className="h-8 w-8 text-zonekart-coral mr-3" />
-            <h2 className="text-4xl font-bold text-zonekart-dark-blue">
-              {selectedDestination === 'all' ? 'All Destinations' : `${selectedDestination} Tours`}
-            </h2>
-          </div>
-          <p className="text-lg text-zonekart-dark-gray max-w-2xl mx-auto">
-            {selectedDestination === 'all' 
-              ? 'Explore our complete collection of amazing travel packages'
-              : `Discover the best tour packages for ${selectedDestination}`
+          <h2 className="section-title">
+            {selectedDestination === 'all' ? 'All' : selectedDestination.charAt(0).toUpperCase() + selectedDestination.slice(1)} <span className="gradient-text">Destinations</span>
+          </h2>
+          <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+            {showCountryData 
+              ? "Discover our handpicked destinations with detailed information about what makes each place special."
+              : `Explore our curated travel packages for ${selectedDestination === 'all' ? 'all destinations' : selectedDestination}.`
             }
           </p>
         </div>
-
-        {/* Filters and Sorting */}
-        {packages.length > 0 && (
-          <div className="mb-8 flex flex-col sm:flex-row gap-4 items-center justify-between bg-white p-4 rounded-xl shadow-md">
-            <div className="flex items-center gap-2 text-sm text-zonekart-dark-gray">
-              <Filter className="h-4 w-4" />
-              <span>Showing {filteredAndSortedPackages.length} of {packages.length} packages</span>
+        
+        {isLoading ? (
+          <div className="text-center py-12">
+            <div className="inline-block h-12 w-12 animate-spin rounded-full border-4 border-solid border-zonekart-coral border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]" role="status">
+              <span className="!absolute !-m-px !h-px !w-px !overflow-hidden !whitespace-nowrap !border-0 !p-0 ![clip:rect(0,0,0,0)]">Loading...</span>
             </div>
-            
-            <div className="flex gap-4">
-              {/* Duration Filter */}
-              <Select value={filterDuration} onValueChange={setFilterDuration}>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Filter by duration" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Durations</SelectItem>
-                  <SelectItem value="2-4">2-4 Nights</SelectItem>
-                  <SelectItem value="4-6">4-6 Nights</SelectItem>
-                  <SelectItem value="6+">6+ Nights</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {/* Sort Options */}
-              <Select value={sortBy} onValueChange={(value: 'price-asc' | 'price-desc' | 'duration') => setSortBy(value)}>
-                <SelectTrigger className="w-[180px]">
-                  <ArrowUpDown className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Sort by" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="price-asc">Price: Low to High</SelectItem>
-                  <SelectItem value="price-desc">Price: High to Low</SelectItem>
-                  <SelectItem value="duration">Duration</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <p className="mt-4 text-xl text-gray-600">Loading destination information...</p>
           </div>
-        )}
-
-        {/* Package Grid */}
-        {filteredAndSortedPackages.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredAndSortedPackages.map((pkg) => (
-              <PackageCard key={pkg.id} packageData={pkg} />
-            ))}
+        ) : error ? (
+          <div className="text-center py-12">
+            <p className="text-xl text-red-500">Failed to load destination data. Please try again.</p>
           </div>
-        ) : packages.length > 0 ? (
-          // No packages match filters
-          <div className="text-center py-16">
-            <div className="bg-white rounded-2xl p-8 shadow-lg max-w-md mx-auto">
-              <div className="w-16 h-16 bg-zonekart-light-blue/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Filter className="h-8 w-8 text-zonekart-blue" />
-              </div>
-              <h3 className="text-xl font-semibold text-zonekart-dark-blue mb-2">
-                No packages match your filters
-              </h3>
-              <p className="text-zonekart-dark-gray mb-6">
-                Try adjusting your filter criteria to see more options.
-              </p>
-              <Button 
-                onClick={() => {
-                  setFilterDuration('all');
-                  setSortBy('price-asc');
-                }}
-                className="bg-zonekart-blue hover:bg-zonekart-blue/90"
-              >
-                Clear Filters
-              </Button>
-            </div>
+        ) : !dataToShow || dataToShow.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-xl text-gray-500">No information available for this destination.</p>
           </div>
         ) : (
-          // No packages for destination
-          <div className="text-center py-16">
-            <div className="bg-white rounded-2xl p-8 shadow-lg max-w-md mx-auto">
-              <div className="w-16 h-16 bg-zonekart-light-blue/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <MapPin className="h-8 w-8 text-zonekart-coral" />
-              </div>
-              <h3 className="text-xl font-semibold text-zonekart-dark-blue mb-2">
-                No tours currently available
-              </h3>
-              <p className="text-zonekart-dark-gray mb-6">
-                {selectedDestination === 'all' 
-                  ? 'No tour packages are currently available. Please check back soon!'
-                  : `No tours currently available for ${selectedDestination}. Check back soon or explore other destinations!`
-                }
-              </p>
-              <Button 
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="bg-zonekart-coral hover:bg-zonekart-coral/90"
-              >
-                Explore Other Destinations
-              </Button>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {showCountryData 
+              ? (countryData as CountryDestination[])?.map((country) => (
+                  <CountryCard key={country.id} country={country} />
+                ))
+              : (filteredPackages as TourPackageFromDB[]).map((packageItem) => (
+                  <PackageCard key={packageItem.id} packageData={packageItem} />
+                ))
+            }
           </div>
         )}
+        
+        <div className="text-center mt-8">
+          <p className="text-gray-600 mb-4">Need a custom package or have special requirements?</p>
+          <button className="bg-zonekart-orange hover:bg-zonekart-orange/90 text-white px-8 py-6 text-lg rounded-lg font-medium transition-colors">
+            Contact Us: +91 94935 12158
+          </button>
+        </div>
       </div>
     </section>
   );
