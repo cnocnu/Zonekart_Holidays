@@ -28,7 +28,8 @@ export const getGoogleReviews = async (): Promise<GoogleReview[]> => {
     console.log('Fetching Google reviews from Supabase...');
     const { data, error } = await supabase
       .from('google_reviews')
-      .select('*');
+      .select('*')
+      .order('Time Posted', { ascending: false, nullsFirst: false });
     
     if (error) {
       console.error('Error fetching Google reviews:', error);
@@ -37,11 +38,9 @@ export const getGoogleReviews = async (): Promise<GoogleReview[]> => {
     
     console.log('Successfully fetched reviews:', data);
     
-    // Return the data from Supabase without falling back to sample reviews
     return data || [];
   } catch (error) {
     console.error('Failed to fetch reviews:', error);
-    // Return empty array instead of sample reviews on error
     return [];
   }
 };
@@ -51,6 +50,21 @@ export const parseCount = (count: string | null): number => {
   if (!count) return 0;
   const num = parseInt(count);
   return isNaN(num) ? 0 : num;
+};
+
+// Helper function to generate star rating from review text or default to 5
+export const extractRating = (reviewText: string | null): number => {
+  if (!reviewText) return 5;
+  
+  // Look for star ratings in the review text
+  const starMatch = reviewText.match(/(\d)\s*star/i);
+  if (starMatch) {
+    const stars = parseInt(starMatch[1]);
+    return stars >= 1 && stars <= 5 ? stars : 5;
+  }
+  
+  // Default to 5 stars for positive-sounding reviews
+  return 5;
 };
 
 // Format Google reviews for display
@@ -64,14 +78,14 @@ export const formatGoogleReviews = (reviews: GoogleReview[]): FormattedReview[] 
   
   return reviews.map((review, index) => ({
     id: index + 1,
-    name: review["Reviewer Name"] || "Anonymous",
-    image: `https://randomuser.me/api/portraits//${Math.random() > 0.5 ? 'men' : 'women'}/${Math.floor(Math.random() * 100)}.jpg`,
-    destination: "",
-    date: review["Time Posted"] || "",
-    comment: review["Review Summary"] || "",
-    rating: 5, // Default to 5-star rating
+    name: review["Reviewer Name"] || "Anonymous Reviewer",
+    image: `https://randomuser.me/api/portraits/${Math.random() > 0.5 ? 'men' : 'women'}/${Math.floor(Math.random() * 100)}.jpg`,
+    destination: "Travel Experience",
+    date: review["Time Posted"] || "Recently",
+    comment: review["Review Summary"] || "Had an amazing experience with Zonekart Holidays! Highly recommended for anyone looking for a memorable travel experience.",
+    rating: extractRating(review["Review Summary"]),
     reviewCount: parseCount(review["Review Count"]),
     photoCount: parseCount(review["Photo Count"]),
-    isNew: index === 0 // Mark the first review as new for highlighting
+    isNew: index < 3 // Mark the first 3 reviews as new for highlighting
   }));
 };

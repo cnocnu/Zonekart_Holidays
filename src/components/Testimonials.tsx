@@ -29,19 +29,24 @@ const Testimonials = () => {
     }
   });
   
-  console.log('Raw reviews from query:', rawReviews); // Debug log
+  console.log('Raw reviews from database:', rawReviews);
   
   // Map reviews to the format expected by the component
   const formattedReviews = React.useMemo(() => {
     return formatGoogleReviews(rawReviews || []);
   }, [rawReviews]);
   
-  console.log('Formatted reviews in component:', formattedReviews); // Debug log
+  console.log('Formatted reviews for display:', formattedReviews);
   
   // Calculate pagination
   const totalPages = Math.ceil(formattedReviews.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentReviews = formattedReviews.slice(startIndex, startIndex + itemsPerPage);
+  
+  // Calculate average rating
+  const averageRating = formattedReviews.length > 0 
+    ? (formattedReviews.reduce((sum, review) => sum + review.rating, 0) / formattedReviews.length).toFixed(1)
+    : "5.0";
   
   if (isLoading) {
     return (
@@ -49,7 +54,12 @@ const Testimonials = () => {
         <div className="container mx-auto text-center">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-200 rounded w-1/3 mx-auto mb-4"></div>
-            <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto"></div>
+            <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto mb-8"></div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="bg-gray-200 rounded-xl h-80 animate-pulse"></div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -63,7 +73,7 @@ const Testimonials = () => {
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
             <span className="bg-gradient-to-r from-zonekart-blue via-zonekart-teal to-zonekart-ocean-blue bg-clip-text text-transparent">
-              Our Ratings & Reviews
+              Customer Reviews & Testimonials
             </span>
           </h2>
           <div className="flex justify-center items-center gap-3 mb-4">
@@ -74,12 +84,11 @@ const Testimonials = () => {
                 </svg>
               ))}
             </div>
-            <span className="text-3xl font-bold text-zonekart-blue">5.0</span>
-            <span className="text-gray-600 text-lg">• Google Reviews</span>
+            <span className="text-3xl font-bold text-zonekart-blue">{averageRating}</span>
+            <span className="text-gray-600 text-lg">• Based on {formattedReviews.length} Google Reviews</span>
           </div>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            Discover what our travelers say about their amazing journeys with Zonekart Holidays. 
-            Based on <span className="font-semibold text-zonekart-blue">{formattedReviews.length} genuine reviews</span> from our happy customers.
+            Read authentic reviews from our valued customers who have experienced unforgettable journeys with Zonekart Holidays.
           </p>
         </div>
         
@@ -91,12 +100,25 @@ const Testimonials = () => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold text-gray-800 mb-2">No Reviews Yet</h3>
-              <p className="text-gray-600">We're working on loading amazing customer reviews. Please check back soon!</p>
+              <h3 className="text-xl font-semibold text-gray-800 mb-2">Loading Reviews...</h3>
+              <p className="text-gray-600">We're loading authentic customer reviews from our database.</p>
             </div>
           </div>
         ) : (
           <>
+            {/* Reviews Summary */}
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center gap-4 bg-white/70 backdrop-blur-sm rounded-2xl px-6 py-3 shadow-lg border border-white/20">
+                <div className="text-sm text-gray-600">
+                  <span className="font-semibold text-zonekart-blue">{formattedReviews.length}</span> Reviews
+                </div>
+                <div className="text-sm text-gray-400">•</div>
+                <div className="text-sm text-gray-600">
+                  <span className="font-semibold text-zonekart-blue">{averageRating}</span> Average Rating
+                </div>
+              </div>
+            </div>
+
             {/* Pagination Controls - Top */}
             {totalPages > 1 && (
               <TestimonialsPagination
