@@ -11,10 +11,18 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import AdminNavbar from '@/components/admin/AdminNavbar';
 import { getActiveInquiries, closeInquiry } from '@/services/adminService';
+import { groupBookingService } from '@/services/groupBookingService';
 
 type Inquiry = {
   id: string;
@@ -27,10 +35,31 @@ type Inquiry = {
   status?: string | null;
 };
 
+type GroupBooking = {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  destination: string;
+  preferred_month: string | null;
+  travel_date: string | null;
+  num_people: number | null;
+  num_rooms: number | null;
+  num_adults: number | null;
+  num_children: number | null;
+  city_of_origin: string | null;
+  travel_duration: string | null;
+  group_type: string | null;
+  created_at: string;
+};
+
 const AdminDashboard = () => {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [groupBookings, setGroupBookings] = useState<GroupBooking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedInquiry, setSelectedInquiry] = useState<Inquiry | null>(null);
+  const [selectedBooking, setSelectedBooking] = useState<GroupBooking | null>(null);
+  const [dashboardView, setDashboardView] = useState<'inquiries' | 'bookings'>('inquiries');
   const navigate = useNavigate();
   
   // Check if user is logged in
@@ -42,11 +71,15 @@ const AdminDashboard = () => {
         return;
       }
       
-      fetchInquiries();
+      if (dashboardView === 'inquiries') {
+        fetchInquiries();
+      } else {
+        fetchGroupBookings();
+      }
     };
     
     checkAuth();
-  }, [navigate]);
+  }, [navigate, dashboardView]);
   
   const fetchInquiries = async () => {
     console.log('Fetching active inquiries');
@@ -62,9 +95,30 @@ const AdminDashboard = () => {
       setIsLoading(false);
     }
   };
+
+  const fetchGroupBookings = async () => {
+    console.log('Fetching group bookings');
+    setIsLoading(true);
+    try {
+      const bookingsData = await groupBookingService.getGroupBookings();
+      console.log('Fetched group bookings:', bookingsData);
+      setGroupBookings(bookingsData);
+    } catch (error) {
+      console.error('Error fetching group bookings:', error);
+      toast.error('Failed to load group bookings');
+    } finally {
+      setIsLoading(false);
+    }
+  };
   
-  const handleViewDetails = (inquiry: Inquiry) => {
+  const handleViewInquiryDetails = (inquiry: Inquiry) => {
     setSelectedInquiry(inquiry);
+    setSelectedBooking(null);
+  };
+
+  const handleViewBookingDetails = (booking: GroupBooking) => {
+    setSelectedBooking(booking);
+    setSelectedInquiry(null);
   };
   
   const handleCloseInquiry = async (id: string) => {
@@ -88,6 +142,12 @@ const AdminDashboard = () => {
       toast.error('Failed to update inquiry status');
     }
   };
+
+  const handleDashboardViewChange = (value: string) => {
+    setDashboardView(value as 'inquiries' | 'bookings');
+    setSelectedInquiry(null);
+    setSelectedBooking(null);
+  };
   
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -100,127 +160,245 @@ const AdminDashboard = () => {
     });
   };
 
+  const renderInquiriesTable = () => (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead className="hidden md:table-cell">Contact</TableHead>
+          <TableHead>Destination</TableHead>
+          <TableHead className="hidden sm:table-cell">Date</TableHead>
+          <TableHead>Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {inquiries.map((inquiry) => (
+          <TableRow key={inquiry.id}>
+            <TableCell className="font-medium">{inquiry.name}</TableCell>
+            <TableCell className="hidden md:table-cell">
+              <div>{inquiry.email}</div>
+              <div className="text-sm text-gray-500">{inquiry.phone_number}</div>
+            </TableCell>
+            <TableCell>{inquiry.interested_package}</TableCell>
+            <TableCell className="hidden sm:table-cell">
+              {formatDate(inquiry.created_at)}
+            </TableCell>
+            <TableCell>
+              <div className="flex gap-2">
+                <Button 
+                  size="sm" 
+                  variant="ghost"
+                  onClick={() => handleViewInquiryDetails(inquiry)}
+                  className="text-zonekart-blue hover:text-zonekart-blue hover:bg-zonekart-blue/10"
+                >
+                  View
+                </Button>
+                <Button 
+                  size="sm" 
+                  variant="ghost"
+                  onClick={() => handleCloseInquiry(inquiry.id)}
+                  className="text-zonekart-orange hover:text-zonekart-orange hover:bg-zonekart-orange/10"
+                >
+                  Close
+                </Button>
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+
+  const renderBookingsTable = () => (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead className="hidden md:table-cell">Contact</TableHead>
+          <TableHead>Destination</TableHead>
+          <TableHead className="hidden sm:table-cell">Travel Date</TableHead>
+          <TableHead className="hidden lg:table-cell">People</TableHead>
+          <TableHead>Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {groupBookings.map((booking) => (
+          <TableRow key={booking.id}>
+            <TableCell className="font-medium">{booking.full_name}</TableCell>
+            <TableCell className="hidden md:table-cell">
+              <div>{booking.email}</div>
+              <div className="text-sm text-gray-500">{booking.phone || 'N/A'}</div>
+            </TableCell>
+            <TableCell>{booking.destination}</TableCell>
+            <TableCell className="hidden sm:table-cell">
+              {booking.travel_date ? new Date(booking.travel_date).toLocaleDateString() : booking.preferred_month || 'TBD'}
+            </TableCell>
+            <TableCell className="hidden lg:table-cell">
+              {booking.num_people || 'N/A'}
+            </TableCell>
+            <TableCell>
+              <Button 
+                size="sm" 
+                variant="ghost"
+                onClick={() => handleViewBookingDetails(booking)}
+                className="text-zonekart-blue hover:text-zonekart-blue hover:bg-zonekart-blue/10"
+              >
+                View
+              </Button>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+
+  const renderInquiryDetails = () => (
+    <div className="space-y-4">
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Client Name</h3>
+        <p>{selectedInquiry!.name}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Email</h3>
+        <p>{selectedInquiry!.email}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Phone</h3>
+        <p>{selectedInquiry!.phone_number}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Package</h3>
+        <p>{selectedInquiry!.interested_package}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Date</h3>
+        <p>{formatDate(selectedInquiry!.created_at)}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Message</h3>
+        <p className="whitespace-pre-wrap">{selectedInquiry!.message || 'No message provided'}</p>
+      </div>
+      <div className="pt-2">
+        <Button 
+          onClick={() => handleCloseInquiry(selectedInquiry!.id)}
+          className="w-full bg-zonekart-orange hover:bg-zonekart-orange/90"
+        >
+          Mark as Closed
+        </Button>
+      </div>
+    </div>
+  );
+
+  const renderBookingDetails = () => (
+    <div className="space-y-4">
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Client Name</h3>
+        <p>{selectedBooking!.full_name}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Email</h3>
+        <p>{selectedBooking!.email}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Phone</h3>
+        <p>{selectedBooking!.phone || 'Not provided'}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Destination</h3>
+        <p>{selectedBooking!.destination}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Travel Date</h3>
+        <p>{selectedBooking!.travel_date ? new Date(selectedBooking!.travel_date).toLocaleDateString() : selectedBooking!.preferred_month || 'To be determined'}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Group Details</h3>
+        <p>People: {selectedBooking!.num_people || 'N/A'}</p>
+        <p>Adults: {selectedBooking!.num_adults || 'N/A'}</p>
+        <p>Children: {selectedBooking!.num_children || 'N/A'}</p>
+        <p>Rooms: {selectedBooking!.num_rooms || 'N/A'}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Trip Details</h3>
+        <p>Duration: {selectedBooking!.travel_duration || 'N/A'}</p>
+        <p>Origin: {selectedBooking!.city_of_origin || 'N/A'}</p>
+        <p>Group Type: {selectedBooking!.group_type || 'N/A'}</p>
+      </div>
+      <div>
+        <h3 className="font-medium text-sm text-gray-500">Booking Date</h3>
+        <p>{formatDate(selectedBooking!.created_at)}</p>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <AdminNavbar />
       
       <div className="flex flex-col md:flex-row p-4 gap-4 flex-grow">
-        {/* Inquiries List */}
+        {/* Main Content */}
         <div className="w-full md:w-2/3 lg:w-3/4">
           <Card className="h-full">
             <CardHeader className="pb-3">
-              <CardTitle className="text-xl font-heading text-zonekart-dark-blue">
-                Customer Inquiries
-              </CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-xl font-heading text-zonekart-dark-blue">
+                  Dashboard
+                </CardTitle>
+                <Select value={dashboardView} onValueChange={handleDashboardViewChange}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue placeholder="Select view" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="inquiries">Customer Inquiries</SelectItem>
+                    <SelectItem value="bookings">Customer Bookings</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </CardHeader>
             <CardContent>
               {isLoading ? (
-                <div className="text-center py-6">Loading inquiries...</div>
-              ) : inquiries.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Name</TableHead>
-                        <TableHead className="hidden md:table-cell">Contact</TableHead>
-                        <TableHead>Destination</TableHead>
-                        <TableHead className="hidden sm:table-cell">Date</TableHead>
-                        <TableHead>Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {inquiries.map((inquiry) => (
-                        <TableRow key={inquiry.id}>
-                          <TableCell className="font-medium">{inquiry.name}</TableCell>
-                          <TableCell className="hidden md:table-cell">
-                            <div>{inquiry.email}</div>
-                            <div className="text-sm text-gray-500">{inquiry.phone_number}</div>
-                          </TableCell>
-                          <TableCell>{inquiry.interested_package}</TableCell>
-                          <TableCell className="hidden sm:table-cell">
-                            {formatDate(inquiry.created_at)}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex gap-2">
-                              <Button 
-                                size="sm" 
-                                variant="ghost"
-                                onClick={() => handleViewDetails(inquiry)}
-                                className="text-zonekart-blue hover:text-zonekart-blue hover:bg-zonekart-blue/10"
-                              >
-                                View
-                              </Button>
-                              <Button 
-                                size="sm" 
-                                variant="ghost"
-                                onClick={() => handleCloseInquiry(inquiry.id)}
-                                className="text-zonekart-orange hover:text-zonekart-orange hover:bg-zonekart-orange/10"
-                              >
-                                Close
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+                <div className="text-center py-6">Loading...</div>
+              ) : dashboardView === 'inquiries' ? (
+                inquiries.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    {renderInquiriesTable()}
+                  </div>
+                ) : (
+                  <div className="text-center py-6 text-gray-500">
+                    No active inquiries at the moment.
+                  </div>
+                )
               ) : (
-                <div className="text-center py-6 text-gray-500">
-                  No active inquiries at the moment.
-                </div>
+                groupBookings.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    {renderBookingsTable()}
+                  </div>
+                ) : (
+                  <div className="text-center py-6 text-gray-500">
+                    No group bookings at the moment.
+                  </div>
+                )
               )}
             </CardContent>
           </Card>
         </div>
         
-        {/* Inquiry Details */}
+        {/* Details Panel */}
         <div className="w-full md:w-1/3 lg:w-1/4">
           <Card className="h-full">
             <CardHeader className="pb-3">
               <CardTitle className="text-xl font-heading text-zonekart-dark-blue">
-                Inquiry Details
+                {dashboardView === 'inquiries' ? 'Inquiry Details' : 'Booking Details'}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {selectedInquiry ? (
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="font-medium text-sm text-gray-500">Client Name</h3>
-                    <p>{selectedInquiry.name}</p>
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-sm text-gray-500">Email</h3>
-                    <p>{selectedInquiry.email}</p>
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-sm text-gray-500">Phone</h3>
-                    <p>{selectedInquiry.phone_number}</p>
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-sm text-gray-500">Package</h3>
-                    <p>{selectedInquiry.interested_package}</p>
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-sm text-gray-500">Date</h3>
-                    <p>{formatDate(selectedInquiry.created_at)}</p>
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-sm text-gray-500">Message</h3>
-                    <p className="whitespace-pre-wrap">{selectedInquiry.message || 'No message provided'}</p>
-                  </div>
-                  <div className="pt-2">
-                    <Button 
-                      onClick={() => handleCloseInquiry(selectedInquiry.id)}
-                      className="w-full bg-zonekart-orange hover:bg-zonekart-orange/90"
-                    >
-                      Mark as Closed
-                    </Button>
-                  </div>
-                </div>
+                renderInquiryDetails()
+              ) : selectedBooking ? (
+                renderBookingDetails()
               ) : (
                 <div className="text-center py-10 text-gray-500">
-                  Select an inquiry to view details
+                  Select {dashboardView === 'inquiries' ? 'an inquiry' : 'a booking'} to view details
                 </div>
               )}
             </CardContent>
