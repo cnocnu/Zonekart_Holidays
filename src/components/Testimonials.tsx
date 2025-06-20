@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getGoogleReviews, formatGoogleReviews } from '@/services/reviewsService';
@@ -70,107 +69,176 @@ const Testimonials = () => {
   }
   
   return (
-    <section id="testimonials" className="section-padding bg-gradient-to-br from-blue-50/50 to-teal-50/50 py-20">
-      <div className="container mx-auto">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-zonekart-blue via-zonekart-teal to-zonekart-ocean-blue bg-clip-text text-transparent">
-              Customer Reviews & Testimonials
-            </span>
-          </h2>
-          <div className="flex justify-center items-center gap-3 mb-4">
-            <div className="flex items-center">
-              {[...Array(5)].map((_, i) => (
-                <svg key={i} className="w-7 h-7 text-yellow-400 fill-current" viewBox="0 0 20 20">
-                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                </svg>
-              ))}
-            </div>
-            <span className="text-3xl font-bold text-zonekart-blue">{averageRating}</span>
-            <span className="text-gray-600 text-lg">• Based on {formattedReviews.length} Google Reviews</span>
-          </div>
-          <p className="text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            Read authentic reviews from our valued customers who have experienced unforgettable journeys with Zonekart Holidays.
-          </p>
-        </div>
-        
-        {!rawReviews || rawReviews.length === 0 ? (
-          <div className="text-center py-16">
-            <div className="bg-white rounded-xl shadow-lg p-12 max-w-md mx-auto">
-              <div className="w-16 h-16 bg-zonekart-blue/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-zonekart-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                </svg>
+    <>
+      <section id="testimonials" className="section-padding bg-gradient-to-br from-blue-50/50 to-teal-50/50 py-20">
+        <div className="container mx-auto">
+          {/* Section Header */}
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+              <span className="bg-gradient-to-r from-zonekart-blue via-zonekart-teal to-zonekart-ocean-blue bg-clip-text text-transparent">
+                Customer Reviews & Testimonials
+              </span>
+            </h2>
+            <div className="flex justify-center items-center gap-3 mb-4">
+              <div className="flex items-center">
+                {[...Array(5)].map((_, i) => (
+                  <svg key={i} className="w-7 h-7 text-yellow-400 fill-current" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
               </div>
-              <h3 className="text-xl font-semibold text-gray-800 mb-2">No Reviews Found</h3>
-              <p className="text-gray-600">The google_reviews table appears to be empty. Please add some review data to the database.</p>
+              <span className="text-3xl font-bold text-zonekart-blue">{averageRating}</span>
+              <span className="text-gray-600 text-lg">• Based on {formattedReviews.length} Google Reviews</span>
             </div>
-          </div>
-        ) : (
-          <>
-            {/* Reviews Summary */}
-            <div className="text-center mb-8">
-              <div className="inline-flex items-center gap-4 bg-white/70 backdrop-blur-sm rounded-2xl px-6 py-3 shadow-lg border border-white/20">
-                <div className="text-sm text-gray-600">
-                  <span className="font-semibold text-zonekart-blue">{formattedReviews.length}</span> Reviews
-                </div>
-                <div className="text-sm text-gray-400">•</div>
-                <div className="text-sm text-gray-600">
-                  <span className="font-semibold text-zonekart-blue">{averageRating}</span> Average Rating
-                </div>
-              </div>
-            </div>
-
-            {/* Pagination Controls - Top */}
-            {totalPages > 1 && (
-              <TestimonialsPagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={setCurrentPage}
-                className="mb-12"
-              />
-            )}
-            
-            {/* Reviews Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-              {currentReviews.map((review) => (
-                <TestimonialCard key={review.id} review={review} />
-              ))}
-            </div>
-            
-            {/* Pagination Controls - Bottom */}
-            {totalPages > 1 && (
-              <TestimonialsPagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={setCurrentPage}
-                className="mt-8"
-              />
-            )}
-          </>
-        )}
-
-        {/* Company Address - moved to bottom */}
-        <div className="mt-16 text-center">
-          <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20 max-w-4xl mx-auto">
-            <div className="flex items-center justify-center mb-4">
-              <div className="w-12 h-12 bg-zonekart-coral/10 rounded-full flex items-center justify-center mr-4">
-                <svg className="w-6 h-6 text-zonekart-coral" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold text-zonekart-dark-gray">Visit Our Office</h3>
-            </div>
-            <p className="text-lg text-zonekart-blue font-medium leading-relaxed">
-              1ST FLOOR, NCS MULTIPLEX, RTC Complex Area, Balaji Nagar<br />
-              Vizianagaram, Andhra Pradesh 535003, India
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
+              Read authentic reviews from our valued customers who have experienced unforgettable journeys with Zonekart Holidays.
             </p>
           </div>
+          
+          {!rawReviews || rawReviews.length === 0 ? (
+            <div className="text-center py-16">
+              <div className="bg-white rounded-xl shadow-lg p-12 max-w-md mx-auto">
+                <div className="w-16 h-16 bg-zonekart-blue/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-zonekart-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">No Reviews Found</h3>
+                <p className="text-gray-600">The google_reviews table appears to be empty. Please add some review data to the database.</p>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Reviews Summary */}
+              <div className="text-center mb-8">
+                <div className="inline-flex items-center gap-4 bg-white/70 backdrop-blur-sm rounded-2xl px-6 py-3 shadow-lg border border-white/20">
+                  <div className="text-sm text-gray-600">
+                    <span className="font-semibold text-zonekart-blue">{formattedReviews.length}</span> Reviews
+                  </div>
+                  <div className="text-sm text-gray-400">•</div>
+                  <div className="text-sm text-gray-600">
+                    <span className="font-semibold text-zonekart-blue">{averageRating}</span> Average Rating
+                  </div>
+                </div>
+              </div>
+
+              {/* Pagination Controls - Top */}
+              {totalPages > 1 && (
+                <TestimonialsPagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setCurrentPage}
+                  className="mb-12"
+                />
+              )}
+              
+              {/* Reviews Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                {currentReviews.map((review) => (
+                  <TestimonialCard key={review.id} review={review} />
+                ))}
+              </div>
+              
+              {/* Pagination Controls - Bottom */}
+              {totalPages > 1 && (
+                <TestimonialsPagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setCurrentPage}
+                  className="mt-8"
+                />
+              )}
+            </>
+          )}
+
+          {/* Company Address - moved to bottom */}
+          <div className="mt-16 text-center">
+            <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20 max-w-4xl mx-auto">
+              <div className="flex items-center justify-center mb-4">
+                <div className="w-12 h-12 bg-zonekart-coral/10 rounded-full flex items-center justify-center mr-4">
+                  <svg className="w-6 h-6 text-zonekart-coral" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-semibold text-zonekart-dark-gray">Visit Our Office</h3>
+              </div>
+              <p className="text-lg text-zonekart-blue font-medium leading-relaxed">
+                1ST FLOOR, NCS MULTIPLEX, RTC Complex Area, Balaji Nagar<br />
+                Vizianagaram, Andhra Pradesh 535003, India
+              </p>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* About Zonekart Holidays Section */}
+      <section id="about" className="section-padding bg-white">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="section-title">
+              About <span className="gradient-text">Zonekart Holidays</span>
+            </h2>
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+              Your trusted travel partner for unforgettable holiday experiences in Asia and beyond
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div className="order-2 md:order-1">
+              <h3 className="text-2xl font-bold mb-4 text-zonekart-blue">Our Story</h3>
+              <p className="text-gray-600 mb-4">
+                Based in Vizianagaram, Andhra Pradesh, near the beautiful city of Visakhapatnam, 
+                Zonekart Holidays has been providing exceptional travel experiences to our customers.
+              </p>
+              <p className="text-gray-600 mb-4">
+                We specialize in crafting custom holiday packages to destinations across Asia, including 
+                Bali, Singapore, Thailand, Vietnam, and Armenia, as well as domestic destinations like Araku Valley.
+              </p>
+              <p className="text-gray-600 mb-6">
+                Our team of experienced travel experts ensures that every journey is meticulously planned, 
+                allowing you to enjoy a seamless and memorable vacation experience.
+              </p>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-zonekart-light-blue/10 p-4 rounded-lg">
+                  <div className="text-3xl font-bold text-zonekart-blue mb-1">500+</div>
+                  <div className="text-gray-600">Happy Travelers</div>
+                </div>
+                <div className="bg-zonekart-light-blue/10 p-4 rounded-lg">
+                  <div className="text-3xl font-bold text-zonekart-blue mb-1">50+</div>
+                  <div className="text-gray-600">Tour Packages</div>
+                </div>
+                <div className="bg-zonekart-light-blue/10 p-4 rounded-lg">
+                  <div className="text-3xl font-bold text-zonekart-blue mb-1">15+</div>
+                  <div className="text-gray-600">Destinations</div>
+                </div>
+                <div className="bg-zonekart-light-blue/10 p-4 rounded-lg">
+                  <div className="text-3xl font-bold text-zonekart-blue mb-1">5+</div>
+                  <div className="text-gray-600">Years Experience</div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="order-1 md:order-2">
+              <div className="relative h-[400px] md:h-[500px] rounded-lg overflow-hidden shadow-xl">
+                <img 
+                  src="https://images.unsplash.com/photo-1506461883276-594a12b11cf3" 
+                  alt="Araku Valley" 
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
+                  <div className="text-white">
+                    <h3 className="font-bold text-xl mb-1">Explore Local Wonders</h3>
+                    <p>Araku Valley, just hours from our Vizianagaram base</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 };
 
