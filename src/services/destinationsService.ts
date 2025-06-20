@@ -11,23 +11,23 @@ export interface CountryDestination {
   created_at: string;
 }
 
-export const getCountryByName = async (countryName: string): Promise<CountryDestination | null> => {
+export const getCountriesByName = async (countryName: string): Promise<CountryDestination[]> => {
   try {
     const { data, error } = await supabase
       .from('countries')
       .select('id, name, description, price, inclusions, image_path, created_at')
       .ilike('name', `%${countryName}%`)
-      .single();
+      .order('name');
 
     if (error) {
-      console.error('Error fetching country:', error);
-      return null;
+      console.error('Error fetching countries:', error);
+      return [];
     }
 
-    return data;
+    return data || [];
   } catch (error) {
-    console.error('Error in getCountryByName:', error);
-    return null;
+    console.error('Error in getCountriesByName:', error);
+    return [];
   }
 };
 
