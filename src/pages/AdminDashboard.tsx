@@ -23,12 +23,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import AdminNavbar from '@/components/admin/AdminNavbar';
 import AdminComments from '@/components/admin/AdminComments';
-import { getActiveInquiries, closeInquiry } from '@/services/adminService';
+import { getActiveInquiries, deleteInquiry, closeInquiry } from '@/services/adminService';
 import { groupBookingService } from '@/services/groupBookingService';
 
 type Inquiry = {
@@ -67,6 +77,8 @@ const AdminDashboard = () => {
   const [selectedInquiry, setSelectedInquiry] = useState<Inquiry | null>(null);
   const [selectedBooking, setSelectedBooking] = useState<GroupBooking | null>(null);
   const [dashboardView, setDashboardView] = useState<'inquiries' | 'bookings'>('inquiries');
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [recordToDelete, setRecordToDelete] = useState<{id: string, type: 'inquiry' | 'booking'} | null>(null);
   const navigate = useNavigate();
   
   // Check if user is logged in
@@ -88,9 +100,17 @@ const AdminDashboard = () => {
     checkAuth();
   }, [navigate, dashboardView]);
   
-  const handleStatusChange = (id: string, newStatus: string, type: 'inquiry' | 'booking') => {
+  const handleStatusChange = async (id: string, newStatus: string, type: 'inquiry' | 'booking') => {
     console.log(`Changing ${type} ${id} status to: ${newStatus}`);
-    // Update local state based on type
+    
+    if (newStatus === 'Close') {
+      // Show confirmation dialog for closing/deleting records
+      setRecordToDelete({id, type});
+      setShowDeleteDialog(true);
+      return;
+    }
+    
+    // Update local state based on type for non-close actions
     if (type === 'inquiry') {
       setInquiries(inquiries.map(inquiry => 
         inquiry.id === id ? { ...inquiry, status: newStatus } : inquiry
@@ -101,6 +121,34 @@ const AdminDashboard = () => {
       ));
     }
     toast.success(`Status updated to ${newStatus}`);
+  };
+  
+  const handleConfirmDelete = async () => {
+    if (!recordToDelete) return;
+    
+    try {
+      if (recordToDelete.type === 'inquiry') {
+        await deleteInquiry(recordToDelete.id);
+        setInquiries(inquiries.filter(inquiry => inquiry.id !== recordToDelete.id));
+        if (selectedInquiry?.id === recordToDelete.id) {
+          setSelectedInquiry(null);
+        }
+        toast.success('Inquiry deleted successfully');
+      } else {
+        await groupBookingService.deleteGroupBooking(recordToDelete.id);
+        setGroupBookings(groupBookings.filter(booking => booking.id !== recordToDelete.id));
+        if (selectedBooking?.id === recordToDelete.id) {
+          setSelectedBooking(null);
+        }
+        toast.success('Booking deleted successfully');
+      }
+    } catch (error) {
+      console.error(`Error deleting ${recordToDelete.type}:`, error);
+      toast.error(`Failed to delete ${recordToDelete.type}`);
+    } finally {
+      setShowDeleteDialog(false);
+      setRecordToDelete(null);
+    }
   };
 
   const fetchInquiries = async () => {
@@ -457,6 +505,28 @@ const AdminDashboard = () => {
           </Card>
         </div>
       </div>
+
+      {/* Confirmation Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Deletion</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to close and delete this {recordToDelete?.type === 'inquiry' ? 'inquiry' : 'booking'}? 
+              This action cannot be undone and will permanently remove the record and all associated comments.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleConfirmDelete}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

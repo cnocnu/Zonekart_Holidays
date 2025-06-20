@@ -52,5 +52,26 @@ export const groupBookingService = {
       console.error('Error in getGroupBookings:', error);
       throw error;
     }
+  },
+
+  async deleteGroupBooking(id: string): Promise<void> {
+    console.log(`Attempting to delete group booking with ID: ${id}`);
+    
+    try {
+      const { error } = await supabase
+        .from('group_bookings')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        console.error('Error deleting group booking:', error);
+        throw error;
+      }
+
+      console.log('Group booking deleted successfully');
+    } catch (error) {
+      console.error('Error in deleteGroupBooking:', error);
+      throw error;
+    }
   }
 };

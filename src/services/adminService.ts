@@ -55,3 +55,19 @@ export const closeInquiry = async (id: string) => {
   console.log('Inquiry handling completed successfully:', data);
   return data;
 };
+
+export const deleteInquiry = async (id: string) => {
+  console.log(`Attempting to delete inquiry with ID: ${id}`);
+  
+  const { error } = await supabase
+    .from('inquiries')
+    .delete()
+    .eq('id', id);
+  
+  if (error) {
+    console.error('Error deleting inquiry:', error);
+    throw error;
+  }
+  
+  console.log('Inquiry deleted successfully');
+};
