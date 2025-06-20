@@ -94,39 +94,6 @@ const Testimonials = () => {
             Read authentic reviews from our valued customers who have experienced unforgettable journeys with Zonekart Holidays.
           </p>
         </div>
-
-        {/* Debug Section - Enhanced Data Display */}
-        <div className="mb-8 bg-gray-100 p-6 rounded-lg">
-          <h3 className="text-lg font-semibold mb-4">Debug: Database Connection Status</h3>
-          <div className="bg-white p-4 rounded border">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-              <div className="text-center p-3 bg-blue-50 rounded">
-                <div className="text-2xl font-bold text-blue-600">{rawReviews?.length || 0}</div>
-                <div className="text-sm text-gray-600">Total Records</div>
-              </div>
-              <div className="text-center p-3 bg-green-50 rounded">
-                <div className="text-2xl font-bold text-green-600">{formattedReviews.length}</div>
-                <div className="text-sm text-gray-600">Formatted Reviews</div>
-              </div>
-              <div className="text-center p-3 bg-purple-50 rounded">
-                <div className="text-2xl font-bold text-purple-600">{isLoading ? 'Loading...' : 'Loaded'}</div>
-                <div className="text-sm text-gray-600">Status</div>
-              </div>
-            </div>
-            {error && (
-              <div className="p-3 bg-red-50 rounded mb-4">
-                <div className="text-red-600 font-medium">Error:</div>
-                <div className="text-red-500 text-sm">{error.message}</div>
-              </div>
-            )}
-            <div className="overflow-auto max-h-96">
-              <h4 className="font-medium mb-2">Raw Data from google_reviews table:</h4>
-              <pre className="text-sm text-gray-700 bg-gray-50 p-2 rounded">
-                {JSON.stringify(rawReviews, null, 2)}
-              </pre>
-            </div>
-          </div>
-        </div>
         
         {!rawReviews || rawReviews.length === 0 ? (
           <div className="text-center py-16">
