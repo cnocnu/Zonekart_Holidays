@@ -49,3 +49,31 @@ export const getAllCountries = async (): Promise<CountryDestination[]> => {
     return [];
   }
 };
+
+export const searchCountriesByDestinationAndDuration = async (
+  destination: string, 
+  duration: string
+): Promise<CountryDestination[]> => {
+  try {
+    const { data, error } = await supabase
+      .from('countries')
+      .select('id, name, description, price, inclusions, image_path, created_at')
+      .ilike('name', `%${destination}%`)
+      .order('name');
+
+    if (error) {
+      console.error('Error searching countries:', error);
+      return [];
+    }
+
+    // Note: Since the countries table doesn't have a duration field,
+    // we're filtering by destination only. If you need duration filtering,
+    // you'll need to add a duration column to the countries table
+    // or store duration information in the inclusions array or description
+    
+    return data || [];
+  } catch (error) {
+    console.error('Error in searchCountriesByDestinationAndDuration:', error);
+    return [];
+  }
+};

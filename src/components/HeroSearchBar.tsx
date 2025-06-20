@@ -7,7 +7,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { format } from "date-fns";
 
-const HeroSearchBar = () => {
+interface HeroSearchBarProps {
+  onSearch?: (destination: string, duration: string) => void;
+}
+
+const HeroSearchBar = ({ onSearch }: HeroSearchBarProps) => {
   const [leavingFrom, setLeavingFrom] = useState('');
   const [destination, setDestination] = useState('');
   const [departureDate, setDepartureDate] = useState<Date>();
@@ -22,7 +26,10 @@ const HeroSearchBar = () => {
       duration,
       travelers
     });
-    // Handle search logic here
+    
+    if (onSearch && destination && duration) {
+      onSearch(destination, duration);
+    }
   };
 
   return (

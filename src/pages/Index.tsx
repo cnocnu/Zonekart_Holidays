@@ -8,24 +8,52 @@ import Testimonials from '@/components/Testimonials';
 import InquiryForm from '@/components/InquiryForm';
 import Footer from '@/components/Footer';
 import DestinationPackages from '@/components/DestinationPackages';
+import SearchResults from '@/components/SearchResults';
 import { useQuery } from '@tanstack/react-query';
 import { getTourPackages } from '@/services/tourPackageService';
 import { getGoogleReviews } from '@/services/reviewsService';
+import { searchCountriesByDestinationAndDuration, CountryDestination } from '@/services/destinationsService';
 
 const Index = () => {
   const [selectedDestination, setSelectedDestination] = useState<string>('all');
   const [showMainContent, setShowMainContent] = useState(true);
+  const [searchResults, setSearchResults] = useState<CountryDestination[]>([]);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchDuration, setSearchDuration] = useState<string>('');
+  const [isSearching, setIsSearching] = useState(false);
+  const [showSearchResults, setShowSearchResults] = useState(false);
 
   // Scroll to top when component mounts
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
-  // Handle destination selection
+  // Handle destination selection from navbar
   const handleDestinationSelect = (destination: string) => {
     setSelectedDestination(destination);
-    // Show main content only when "all" is selected
     setShowMainContent(destination === 'all');
+    setShowSearchResults(false);
+  };
+
+  // Handle search from hero search bar
+  const handleSearch = async (destination: string, duration: string) => {
+    if (!destination || !duration) return;
+    
+    setIsSearching(true);
+    setSearchQuery(destination);
+    setSearchDuration(duration);
+    
+    try {
+      const results = await searchCountriesByDestinationAndDuration(destination, duration);
+      setSearchResults(results);
+      setShowSearchResults(true);
+      setShowMainContent(false);
+    } catch (error) {
+      console.error('Search error:', error);
+      setSearchResults([]);
+    } finally {
+      setIsSearching(false);
+    }
   };
 
   // Pre-fetch tour packages to warm up the query cache
@@ -51,9 +79,17 @@ const Index = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar onDestinationSelect={handleDestinationSelect} />
-      {showMainContent ? (
+      
+      {showSearchResults ? (
+        <SearchResults 
+          results={searchResults}
+          searchQuery={searchQuery}
+          duration={searchDuration}
+          loading={isSearching}
+        />
+      ) : showMainContent ? (
         <>
-          <Hero />
+          <Hero onSearch={handleSearch} />
           <AboutUs />
           <HomePackagePreview />
           <div id="reviews">
@@ -64,6 +100,7 @@ const Index = () => {
       ) : (
         <DestinationPackages selectedDestination={selectedDestination} />
       )}
+      
       <Footer />
     </div>
   );

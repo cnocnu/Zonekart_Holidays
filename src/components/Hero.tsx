@@ -1,7 +1,12 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { MapPin, Star, Users, Calendar } from 'lucide-react';
 import HeroSearchBar from './HeroSearchBar';
+
+interface HeroProps {
+  onSearch?: (destination: string, duration: string) => void;
+}
 
 const slides = [
   {
@@ -54,7 +59,7 @@ const slides = [
   }
 ];
 
-const Hero = () => {
+const Hero = ({ onSearch }: HeroProps) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
   
@@ -114,7 +119,7 @@ const Hero = () => {
               <div className={`w-full max-w-6xl px-4 transform transition-all duration-700 delay-900 ${
                 isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
               }`}>
-                <HeroSearchBar />
+                <HeroSearchBar onSearch={onSearch} />
               </div>
             </div>
           </div>
