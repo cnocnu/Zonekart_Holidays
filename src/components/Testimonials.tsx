@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getGoogleReviews, formatGoogleReviews } from '@/services/reviewsService';
@@ -93,26 +94,6 @@ const Testimonials = () => {
             Read authentic reviews from our valued customers who have experienced unforgettable journeys with Zonekart Holidays.
           </p>
         </div>
-
-        {/* About Zonekart Holidays - moved to top */}
-        <div className="mb-16 text-center">
-          <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20 max-w-4xl mx-auto">
-            <div className="flex items-center justify-center mb-6">
-              <div className="w-12 h-12 bg-zonekart-blue/10 rounded-full flex items-center justify-center mr-4">
-                <svg className="w-6 h-6 text-zonekart-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
-              </div>
-              <h3 className="text-2xl font-semibold text-zonekart-dark-gray">About Zonekart Holidays</h3>
-            </div>
-            <p className="text-lg text-zonekart-blue font-medium leading-relaxed mb-4">
-              Your trusted travel partner for unforgettable holiday experiences in Asia and beyond
-            </p>
-            <p className="text-gray-600 leading-relaxed">
-              Based in Vizianagaram, Andhra Pradesh, we specialize in crafting custom holiday packages to destinations across Asia, including Bali, Singapore, Thailand, Vietnam, and Armenia, as well as domestic destinations like Araku Valley. Our team of experienced travel experts ensures that every journey is meticulously planned for a seamless and memorable vacation experience.
-            </p>
-          </div>
-        </div>
         
         {!rawReviews || rawReviews.length === 0 ? (
           <div className="text-center py-16">
@@ -169,6 +150,26 @@ const Testimonials = () => {
             )}
           </>
         )}
+
+        {/* About Zonekart Holidays - moved below testimonials */}
+        <div className="mb-16 text-center">
+          <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20 max-w-4xl mx-auto">
+            <div className="flex items-center justify-center mb-6">
+              <div className="w-12 h-12 bg-zonekart-blue/10 rounded-full flex items-center justify-center mr-4">
+                <svg className="w-6 h-6 text-zonekart-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </div>
+              <h3 className="text-2xl font-semibold text-zonekart-dark-gray">About Zonekart Holidays</h3>
+            </div>
+            <p className="text-lg text-zonekart-blue font-medium leading-relaxed mb-4">
+              Your trusted travel partner for unforgettable holiday experiences in Asia and beyond
+            </p>
+            <p className="text-gray-600 leading-relaxed">
+              Based in Vizianagaram, Andhra Pradesh, we specialize in crafting custom holiday packages to destinations across Asia, including Bali, Singapore, Thailand, Vietnam, and Armenia, as well as domestic destinations like Araku Valley. Our team of experienced travel experts ensures that every journey is meticulously planned for a seamless and memorable vacation experience.
+            </p>
+          </div>
+        </div>
 
         {/* Company Address - moved to bottom */}
         <div className="mt-16 text-center">
