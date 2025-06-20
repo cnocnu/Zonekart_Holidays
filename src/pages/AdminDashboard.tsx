@@ -227,24 +227,14 @@ const AdminDashboard = () => {
               </DropdownMenu>
             </TableCell>
             <TableCell>
-              <div className="flex gap-2">
-                <Button 
-                  size="sm" 
-                  variant="ghost"
-                  onClick={() => handleViewInquiryDetails(inquiry)}
-                  className="text-zonekart-blue hover:text-zonekart-blue hover:bg-zonekart-blue/10"
-                >
-                  View
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="ghost"
-                  onClick={() => handleCloseInquiry(inquiry.id)}
-                  className="text-zonekart-orange hover:text-zonekart-orange hover:bg-zonekart-orange/10"
-                >
-                  Close
-                </Button>
-              </div>
+              <Button 
+                size="sm" 
+                variant="ghost"
+                onClick={() => handleViewInquiryDetails(inquiry)}
+                className="text-zonekart-blue hover:text-zonekart-blue hover:bg-zonekart-blue/10"
+              >
+                View
+              </Button>
             </TableCell>
           </TableRow>
         ))}
