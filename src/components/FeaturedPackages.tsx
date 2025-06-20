@@ -1,14 +1,11 @@
 
 import React, { useState, useEffect } from 'react';
 import PackageCard from './PackageCard';
-import { PackageType } from '@/data/packagesData';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getTourPackages, TourPackageFromDB } from '@/services/tourPackageService';
 import { toast } from 'sonner';
 
 const FeaturedPackages = () => {
-  const [activeDestination, setActiveDestination] = useState<string>("all");
   const [packages, setPackages] = useState<TourPackageFromDB[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   
@@ -28,20 +25,6 @@ const FeaturedPackages = () => {
     
     fetchPackages();
   }, []);
-  
-  const filteredPackages = activeDestination === "all" 
-    ? packages 
-    : packages.filter(pkg => pkg.destination.toLowerCase().includes(activeDestination.toLowerCase()));
-  
-  const destinations = [
-    { value: "all", label: "All Destinations" },
-    { value: "bali", label: "Bali" },
-    { value: "singapore", label: "Singapore" },
-    { value: "thailand", label: "Thailand" },
-    { value: "vietnam", label: "Vietnam" },
-    { value: "armenia", label: "Armenia" },
-    { value: "araku", label: "Araku Valley" }
-  ];
 
   return (
     <section id="packages" className="section-padding bg-gradient-to-b from-white to-gray-50">
@@ -64,40 +47,11 @@ const FeaturedPackages = () => {
             <p>Loading packages...</p>
           </div>
         ) : (
-          <>
-            <Tabs defaultValue="all" className="w-full mb-8">
-              <div className="flex justify-center overflow-x-auto pb-2">
-                <TabsList className="h-10 bg-zonekart-light-gray">
-                  {destinations.map(destination => (
-                    <TabsTrigger
-                      key={destination.value}
-                      value={destination.value}
-                      onClick={() => setActiveDestination(destination.value)}
-                      className="px-4 py-2 data-[state=active]:bg-white whitespace-nowrap"
-                    >
-                      {destination.label}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </div>
-              
-              {destinations.map(destination => (
-                <TabsContent key={destination.value} value={destination.value} className="mt-6">
-                  {filteredPackages.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                      {filteredPackages.map((packageItem) => (
-                        <PackageCard key={packageItem.id} packageData={packageItem} />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-8">
-                      <p>No packages found for this destination.</p>
-                    </div>
-                  )}
-                </TabsContent>
-              ))}
-            </Tabs>
-          </>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {packages.map((packageItem) => (
+              <PackageCard key={packageItem.id} packageData={packageItem} />
+            ))}
+          </div>
         )}
         
         <div className="text-center mt-8">
