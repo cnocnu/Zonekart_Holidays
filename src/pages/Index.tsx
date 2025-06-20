@@ -1,8 +1,6 @@
-
 import React, { useEffect, useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
-import AboutUs from '@/components/AboutUs';
 import HomePackagePreview from '@/components/HomePackagePreview';
 import Testimonials from '@/components/Testimonials';
 import InquiryForm from '@/components/InquiryForm';
@@ -90,7 +88,6 @@ const Index = () => {
       ) : showMainContent ? (
         <>
           <Hero onSearch={handleSearch} />
-          <AboutUs />
           <HomePackagePreview />
           <div id="reviews">
             <Testimonials />

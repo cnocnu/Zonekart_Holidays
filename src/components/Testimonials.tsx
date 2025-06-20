@@ -1,5 +1,4 @@
 
-
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getGoogleReviews, formatGoogleReviews } from '@/services/reviewsService';
@@ -152,75 +151,6 @@ const Testimonials = () => {
           </>
         )}
 
-        {/* About Zonekart Holidays - moved below testimonials */}
-        <div className="mb-16 text-center">
-          <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20 max-w-6xl mx-auto">
-            <div className="flex items-center justify-center mb-6">
-              <div className="w-12 h-12 bg-zonekart-blue/10 rounded-full flex items-center justify-center mr-4">
-                <svg className="w-6 h-6 text-zonekart-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
-              </div>
-              <h3 className="text-2xl font-semibold text-zonekart-dark-gray">About Zonekart Holidays</h3>
-            </div>
-            <p className="text-lg text-zonekart-blue font-medium leading-relaxed mb-6">
-              Your trusted travel partner for unforgettable holiday experiences in Asia and beyond
-            </p>
-            <p className="text-gray-600 leading-relaxed mb-8">
-              Based in Vizianagaram, Andhra Pradesh, we specialize in crafting custom holiday packages to destinations across Asia, including Bali, Singapore, Thailand, Vietnam, and Armenia, as well as domestic destinations like Araku Valley. Our team of experienced travel experts ensures that every journey is meticulously planned for a seamless and memorable vacation experience.
-            </p>
-            
-            {/* Statistics with Images */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-              <div className="text-center">
-                <div className="w-20 h-20 mx-auto mb-4 rounded-full overflow-hidden shadow-lg">
-                  <img 
-                    src="https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?auto=format&fit=crop&w=400&q=80" 
-                    alt="Happy Travelers" 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="text-3xl font-bold text-zonekart-blue mb-2">500+</div>
-                <div className="text-gray-600 font-medium">Happy Travelers</div>
-              </div>
-              
-              <div className="text-center">
-                <div className="w-20 h-20 mx-auto mb-4 rounded-full overflow-hidden shadow-lg">
-                  <img 
-                    src="https://images.unsplash.com/photo-1721322800607-8c38375eef04?auto=format&fit=crop&w=400&q=80" 
-                    alt="Tour Packages" 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="text-3xl font-bold text-zonekart-blue mb-2">50+</div>
-                <div className="text-gray-600 font-medium">Tour Packages</div>
-              </div>
-              
-              <div className="text-center">
-                <div className="w-20 h-20 mx-auto mb-4 rounded-full overflow-hidden shadow-lg">
-                  <img 
-                    src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=400&q=80" 
-                    alt="Destinations" 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="text-3xl font-bold text-zonekart-blue mb-2">15+</div>
-                <div className="text-gray-600 font-medium">Destinations</div>
-              </div>
-              
-              <div className="text-center">
-                <div className="w-20 h-20 mx-auto mb-4 rounded-full overflow-hidden shadow-lg bg-gradient-to-br from-zonekart-blue to-zonekart-teal flex items-center justify-center">
-                  <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div className="text-3xl font-bold text-zonekart-blue mb-2">5+</div>
-                <div className="text-gray-600 font-medium">Years Experience</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Company Address - moved to bottom */}
         <div className="mt-16 text-center">
           <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20 max-w-4xl mx-auto">
@@ -245,4 +175,3 @@ const Testimonials = () => {
 };
 
 export default Testimonials;
-
