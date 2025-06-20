@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { submitContactMessage } from '@/services/contactService';
+import { groupBookingService } from '@/services/groupBookingService';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
@@ -216,43 +216,96 @@ const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
   };
 
   const handleSubmit = async () => {
+    console.log('Starting BookWithExpert submission process...');
     setIsSubmitting(true);
+    
     try {
-      const roomDetails = formData.rooms.map((room, index) => 
-        `Room ${index + 1}: ${room.adults} adults, ${room.kids} kids${room.kidAges.length > 0 ? ` (ages: ${room.kidAges.join(', ')})` : ''}`
-      ).join('\n');
+      // Validate required fields before submission
+      const requiredFields = ['destination', 'name', 'email'];
+      const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData]);
+      
+      if (missingFields.length > 0) {
+        console.error('Missing required fields:', missingFields);
+        throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
+      }
 
-      const contactMessage = {
-        name: formData.name,
-        email: formData.email,
-        phone_number: formData.phone,
-        interested_package: `${formData.destination} - ${formData.travelMonth} ${formData.travelDate ? format(formData.travelDate, 'yyyy') : ''}`,
-        message: `Travel Details:
-Destination: ${formData.destination}
-Travel Month: ${formData.travelMonth}
-Travel Date: ${formData.travelDate ? format(formData.travelDate, 'PPP') : 'Not selected'}
-Departing From: ${formData.departureCity}
-Duration: ${formData.duration}
-Traveling With: ${formData.travelWith}
-Number of Rooms: ${formData.numberOfRooms}
-${roomDetails}`,
+      // Calculate total people and children
+      const totalAdults = formData.rooms.reduce((sum, room) => sum + room.adults, 0);
+      const totalChildren = formData.rooms.reduce((sum, room) => sum + room.kids, 0);
+      const totalPeople = totalAdults + totalChildren;
+
+      // Map the travel type to group type
+      const getGroupType = (travelWith: string) => {
+        switch (travelWith) {
+          case 'solo': return 'individual';
+          case 'couple': return 'couple';
+          case 'family': return 'family';
+          case 'friends': return 'friends';
+          default: return 'individual';
+        }
       };
 
-      const result = await submitContactMessage(contactMessage);
+      // Prepare booking data with proper type conversion and mapping
+      const bookingData = {
+        destination: formData.destination.trim(),
+        preferred_month: formData.travelMonth || null,
+        travel_date: formData.travelDate ? format(formData.travelDate, 'yyyy-MM-dd') : null,
+        city_of_origin: formData.departureCity || null,
+        travel_duration: formData.duration || null,
+        group_type: getGroupType(formData.travelWith),
+        num_people: totalPeople,
+        num_rooms: formData.numberOfRooms,
+        num_adults: totalAdults,
+        num_children: totalChildren,
+        full_name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone ? formData.phone.trim() : null
+      };
+
+      console.log('Submitting BookWithExpert booking data:', bookingData);
+
+      const result = await groupBookingService.createGroupBooking(bookingData);
+      console.log('BookWithExpert booking submitted successfully:', result);
       
-      if (result.success) {
-        setCurrentStep(totalSteps);
-        toast({
-          title: "Booking Request Submitted Successfully!",
-          description: "Our travel expert will contact you within 24 hours.",
-        });
-      } else {
-        throw new Error('Failed to submit request');
-      }
-    } catch (error) {
       toast({
-        title: "Failed to Submit Request",
-        description: "Please try again or call us directly.",
+        title: "🎉 Expert Booking Request Submitted Successfully!",
+        description: "We've received your request. Our travel expert will contact you within 2 hours to create your customized itinerary.",
+      });
+
+      // Move to confirmation step
+      setCurrentStep(totalSteps);
+
+    } catch (error) {
+      console.error('Detailed error submitting BookWithExpert booking:', error);
+      
+      // More detailed error messaging
+      let errorMessage = "There was an error submitting your booking request. Please try again.";
+      
+      if (error && typeof error === 'object') {
+        const errorObj = error as any;
+        console.log('Error details:', {
+          message: errorObj.message,
+          code: errorObj.code,
+          details: errorObj.details,
+          hint: errorObj.hint
+        });
+        
+        if (errorObj.code === '23505') {
+          errorMessage = "A booking with these details already exists. Please modify your request.";
+        } else if (errorObj.code === '42501') {
+          errorMessage = "Permission denied. Please try again or contact support.";
+        } else if (errorObj.message?.includes('network')) {
+          errorMessage = "Network error. Please check your internet connection and try again.";
+        } else if (errorObj.message?.includes('validation')) {
+          errorMessage = "Please check all required fields are filled correctly.";
+        } else if (errorObj.message) {
+          errorMessage = `Error: ${errorObj.message}`;
+        }
+      }
+      
+      toast({
+        title: "❌ Submission Failed",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
@@ -873,9 +926,9 @@ ${roomDetails}`,
         return (
           <div className="text-center space-y-6">
             <div className="text-6xl mb-4">🎉</div>
-            <h3 className="text-2xl font-bold text-zonekart-blue">Thank you for sharing your plans!</h3>
+            <h3 className="text-2xl font-bold text-zonekart-blue">Thank you for choosing our expert service!</h3>
             <p className="text-lg text-gray-600">
-              Our travel expert will contact you soon to create your dream trip. 
+              Your booking request has been saved successfully. Our travel expert will contact you soon to create your dream trip. 
               Sit back and relax—your holiday is in expert hands.
             </p>
             
@@ -907,7 +960,6 @@ ${roomDetails}`,
     }
   };
 
-  // Validate on form data changes
   React.useEffect(() => {
     if (currentStep === 7) {
       validateGroupComposition();
