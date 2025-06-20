@@ -91,8 +91,21 @@ const Testimonials = () => {
             Read authentic reviews from our valued customers who have experienced unforgettable journeys with Zonekart Holidays.
           </p>
         </div>
+
+        {/* Debug Section - Raw Data Display */}
+        <div className="mb-8 bg-gray-100 p-6 rounded-lg">
+          <h3 className="text-lg font-semibold mb-4">Debug: Raw Google Reviews Data</h3>
+          <div className="bg-white p-4 rounded border overflow-auto max-h-96">
+            <pre className="text-sm text-gray-700">
+              {JSON.stringify(rawReviews, null, 2)}
+            </pre>
+          </div>
+          <p className="mt-2 text-sm text-gray-600">
+            Total records fetched: {rawReviews?.length || 0}
+          </p>
+        </div>
         
-        {formattedReviews.length === 0 ? (
+        {!rawReviews || rawReviews.length === 0 ? (
           <div className="text-center py-16">
             <div className="bg-white rounded-xl shadow-lg p-12 max-w-md mx-auto">
               <div className="w-16 h-16 bg-zonekart-blue/10 rounded-full flex items-center justify-center mx-auto mb-4">
