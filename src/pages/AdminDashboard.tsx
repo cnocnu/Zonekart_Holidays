@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -18,6 +17,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import AdminNavbar from '@/components/admin/AdminNavbar';
@@ -81,6 +87,21 @@ const AdminDashboard = () => {
     checkAuth();
   }, [navigate, dashboardView]);
   
+  const handleStatusChange = (id: string, newStatus: string, type: 'inquiry' | 'booking') => {
+    console.log(`Changing ${type} ${id} status to: ${newStatus}`);
+    // Update local state based on type
+    if (type === 'inquiry') {
+      setInquiries(inquiries.map(inquiry => 
+        inquiry.id === id ? { ...inquiry, status: newStatus } : inquiry
+      ));
+    } else {
+      setGroupBookings(groupBookings.map(booking => 
+        booking.id === id ? { ...booking, status: newStatus } : booking
+      ));
+    }
+    toast.success(`Status updated to ${newStatus}`);
+  };
+
   const fetchInquiries = async () => {
     console.log('Fetching active inquiries');
     setIsLoading(true);
@@ -168,6 +189,7 @@ const AdminDashboard = () => {
           <TableHead className="hidden md:table-cell">Contact</TableHead>
           <TableHead>Destination</TableHead>
           <TableHead className="hidden sm:table-cell">Date</TableHead>
+          <TableHead>Status</TableHead>
           <TableHead>Actions</TableHead>
         </TableRow>
       </TableHeader>
@@ -182,6 +204,27 @@ const AdminDashboard = () => {
             <TableCell>{inquiry.interested_package}</TableCell>
             <TableCell className="hidden sm:table-cell">
               {formatDate(inquiry.created_at)}
+            </TableCell>
+            <TableCell>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="w-24">
+                    {inquiry.status || 'Active'}
+                    <ChevronDown className="ml-1 h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="bg-white">
+                  <DropdownMenuItem onClick={() => handleStatusChange(inquiry.id, 'Active', 'inquiry')}>
+                    Active
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleStatusChange(inquiry.id, 'Hold', 'inquiry')}>
+                    Hold
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleStatusChange(inquiry.id, 'Close', 'inquiry')}>
+                    Close
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </TableCell>
             <TableCell>
               <div className="flex gap-2">
@@ -218,6 +261,7 @@ const AdminDashboard = () => {
           <TableHead>Destination</TableHead>
           <TableHead className="hidden sm:table-cell">Travel Date</TableHead>
           <TableHead className="hidden lg:table-cell">People</TableHead>
+          <TableHead>Status</TableHead>
           <TableHead>Actions</TableHead>
         </TableRow>
       </TableHeader>
@@ -235,6 +279,27 @@ const AdminDashboard = () => {
             </TableCell>
             <TableCell className="hidden lg:table-cell">
               {booking.num_people || 'N/A'}
+            </TableCell>
+            <TableCell>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="w-24">
+                    {(booking as any).status || 'Active'}
+                    <ChevronDown className="ml-1 h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="bg-white">
+                  <DropdownMenuItem onClick={() => handleStatusChange(booking.id, 'Active', 'booking')}>
+                    Active
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleStatusChange(booking.id, 'Hold', 'booking')}>
+                    Hold
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleStatusChange(booking.id, 'Close', 'booking')}>
+                    Close
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </TableCell>
             <TableCell>
               <Button 
