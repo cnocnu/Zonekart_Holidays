@@ -9,6 +9,48 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      admin_comments: {
+        Row: {
+          booking_id: string | null
+          comment_text: string
+          created_at: string
+          id: string
+          inquiry_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          booking_id?: string | null
+          comment_text: string
+          created_at?: string
+          id?: string
+          inquiry_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string | null
+          comment_text?: string
+          created_at?: string
+          id?: string
+          inquiry_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_comments_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "group_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_comments_inquiry_id_fkey"
+            columns: ["inquiry_id"]
+            isOneToOne: false
+            referencedRelation: "inquiries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comments: {
         Row: {
           author_id: string | null

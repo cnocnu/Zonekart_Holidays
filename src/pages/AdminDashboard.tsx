@@ -27,6 +27,7 @@ import { ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import AdminNavbar from '@/components/admin/AdminNavbar';
+import AdminComments from '@/components/admin/AdminComments';
 import { getActiveInquiries, closeInquiry } from '@/services/adminService';
 import { groupBookingService } from '@/services/groupBookingService';
 
@@ -333,14 +334,8 @@ const AdminDashboard = () => {
         <h3 className="font-medium text-sm text-gray-500">Message</h3>
         <p className="whitespace-pre-wrap">{selectedInquiry!.message || 'No message provided'}</p>
       </div>
-      <div className="pt-2">
-        <Button 
-          onClick={() => handleCloseInquiry(selectedInquiry!.id)}
-          className="w-full bg-zonekart-orange hover:bg-zonekart-orange/90"
-        >
-          Mark as Closed
-        </Button>
-      </div>
+      
+      <AdminComments inquiryId={selectedInquiry!.id} />
     </div>
   );
 
@@ -383,6 +378,8 @@ const AdminDashboard = () => {
         <h3 className="font-medium text-sm text-gray-500">Booking Date</h3>
         <p>{formatDate(selectedBooking!.created_at)}</p>
       </div>
+      
+      <AdminComments bookingId={selectedBooking!.id} />
     </div>
   );
 
