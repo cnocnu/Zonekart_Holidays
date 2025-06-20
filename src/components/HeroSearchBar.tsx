@@ -125,13 +125,16 @@ const HeroSearchBar = ({ onSearch }: HeroSearchBarProps) => {
             className="w-full h-10 px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-zonekart-blue/20 focus:border-zonekart-blue"
           >
             <option value="">Select travelers</option>
-            <option value="1 room, 1 adult">1 room, 1 adult</option>
-            <option value="1 room, 2 adults">1 room, 2 adults</option>
-            <option value="1 room, 3 adults">1 room, 3 adults</option>
-            <option value="1 room, 4 adults">1 room, 4 adults</option>
-            <option value="2 rooms, 2 adults">2 rooms, 2 adults</option>
-            <option value="2 rooms, 4 adults">2 rooms, 4 adults</option>
-            <option value="3+ rooms">3+ rooms</option>
+            <option value="1">1 Traveler</option>
+            <option value="2">2 Travelers</option>
+            <option value="3">3 Travelers</option>
+            <option value="4">4 Travelers</option>
+            <option value="5">5 Travelers</option>
+            <option value="6">6 Travelers</option>
+            <option value="7">7 Travelers</option>
+            <option value="8">8 Travelers</option>
+            <option value="9">9 Travelers</option>
+            <option value="10">10 Travelers</option>
           </select>
         </div>
       </div>
