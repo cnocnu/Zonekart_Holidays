@@ -18,6 +18,7 @@ import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import CityAutocomplete from './CityAutocomplete';
 
 interface BookWithExpertProps {
   triggerClassName?: string;
@@ -53,10 +54,6 @@ const months = [
   { name: 'October', temp: '22-32°C', season: 'Autumn' },
   { name: 'November', temp: '18-28°C', season: 'Autumn' },
   { name: 'December', temp: '15-25°C', season: 'Winter' },
-];
-
-const departureCities = [
-  'Delhi', 'Mumbai', 'Bangalore', 'Chennai', 'Kolkata', 'Hyderabad', 'Pune', 'Ahmedabad', 'Jaipur', 'Lucknow'
 ];
 
 const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
@@ -588,16 +585,12 @@ const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-2">Departing From</label>
-                <Select onValueChange={(value) => handleInputChange('departureCity', value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select departure city" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {departureCities.map((city) => (
-                      <SelectItem key={city} value={city}>{city}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <CityAutocomplete
+                  value={formData.departureCity}
+                  onChange={(value) => handleInputChange('departureCity', value)}
+                  placeholder="Search Indian cities..."
+                  label=""
+                />
               </div>
 
               <div>
