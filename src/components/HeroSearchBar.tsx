@@ -6,6 +6,7 @@ import { Calendar, MapPin, Users, Clock } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { format } from "date-fns";
+import CityAutocomplete from './CityAutocomplete';
 
 interface HeroSearchBarProps {
   onSearch?: (destination: string, duration: string) => void;
@@ -32,8 +33,8 @@ const HeroSearchBar = memo(({ onSearch }: HeroSearchBarProps) => {
     }
   }, [onSearch, destination, duration, leavingFrom, departureDate, travelers]);
 
-  const handleLeavingFromChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setLeavingFrom(e.target.value);
+  const handleLeavingFromChange = useCallback((value: string) => {
+    setLeavingFrom(value);
   }, []);
 
   const handleDestinationChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -55,19 +56,13 @@ const HeroSearchBar = memo(({ onSearch }: HeroSearchBarProps) => {
   return (
     <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-6 mx-4 max-w-6xl">
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
-        {/* Leaving From */}
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700 flex items-center">
-            <MapPin className="h-4 w-4 mr-1 text-zonekart-blue" />
-            Leaving From
-          </label>
-          <Input
-            placeholder="City name"
-            value={leavingFrom}
-            onChange={handleLeavingFromChange}
-            className="border-gray-200 focus:border-zonekart-blue"
-          />
-        </div>
+        {/* Leaving From - Now with City Autocomplete */}
+        <CityAutocomplete
+          value={leavingFrom}
+          onChange={handleLeavingFromChange}
+          placeholder="Search Indian cities..."
+          label="Leaving From"
+        />
 
         {/* Destination */}
         <div className="space-y-2">
