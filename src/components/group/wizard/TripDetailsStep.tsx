@@ -2,7 +2,7 @@
 import React from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Clock, Users } from "lucide-react";
+import { Clock, Users, MapPin } from "lucide-react";
 import CityAutocomplete from '../../CityAutocomplete';
 
 interface TripDetailsStepProps {
@@ -11,6 +11,10 @@ interface TripDetailsStepProps {
 }
 
 const TripDetailsStep = ({ formData, updateFormData }: TripDetailsStepProps) => {
+  const popularCities = [
+    'Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Kolkata', 'Hyderabad', 'Pune', 'Ahmedabad'
+  ];
+
   const durations = [
     { value: '3n4d', label: '3 Nights 4 Days', popular: true },
     { value: '4n5d', label: '4 Nights 5 Days', popular: true },
@@ -34,14 +38,41 @@ const TripDetailsStep = ({ formData, updateFormData }: TripDetailsStepProps) => 
       </div>
 
       <div className="space-y-8">
-        {/* Departure City with Autocomplete */}
+        {/* Departure City with Autocomplete and Popular Cities */}
         <div>
-          <CityAutocomplete
-            value={formData.departureCity}
-            onChange={(value) => updateFormData('departureCity', value)}
-            placeholder="Search Indian cities..."
-            label="Where are you traveling from?"
-          />
+          <Label className="text-lg font-semibold mb-4 block flex items-center">
+            <MapPin className="h-5 w-5 mr-2 text-zonekart-blue" />
+            Where are you traveling from?
+          </Label>
+          
+          {/* Popular Cities Grid */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+            {popularCities.map((city) => (
+              <Card
+                key={city}
+                className={`cursor-pointer transition-all duration-300 hover:shadow-md ${
+                  formData.departureCity === city
+                    ? 'ring-2 ring-zonekart-blue border-zonekart-blue bg-zonekart-blue/5'
+                    : 'border-gray-200 hover:border-zonekart-blue/50'
+                }`}
+                onClick={() => updateFormData('departureCity', city)}
+              >
+                <CardContent className="p-3 text-center">
+                  <span className="font-medium text-sm">{city}</span>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Autocomplete Search */}
+          <div className="mt-4">
+            <CityAutocomplete
+              value={formData.departureCity}
+              onChange={(value) => updateFormData('departureCity', value)}
+              placeholder="Or search for other Indian cities..."
+              label=""
+            />
+          </div>
         </div>
 
         {/* Trip Duration */}

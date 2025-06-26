@@ -8,9 +8,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { MapPin, Phone, MessageCircle, Calendar, Users, Star, Heart, ArrowRight, ArrowLeft, Check, Thermometer, User } from 'lucide-react';
+import { MapPin, Phone, Calendar, ArrowRight, ArrowLeft, Check, Thermometer } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { groupBookingService } from '@/services/groupBookingService';
@@ -54,6 +53,10 @@ const months = [
   { name: 'October', temp: '22-32°C', season: 'Autumn' },
   { name: 'November', temp: '18-28°C', season: 'Autumn' },
   { name: 'December', temp: '15-25°C', season: 'Winter' },
+];
+
+const popularDepartureCities = [
+  'Delhi', 'Mumbai', 'Bangalore', 'Chennai', 'Kolkata', 'Hyderabad', 'Pune', 'Ahmedabad', 'Jaipur', 'Lucknow'
 ];
 
 const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
@@ -584,11 +587,31 @@ const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Departing From</label>
+                <label className="block text-sm font-medium mb-3">Departing From</label>
+                
+                {/* Popular Cities Grid */}
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4">
+                  {popularDepartureCities.map((city) => (
+                    <Button
+                      key={city}
+                      variant={formData.departureCity === city ? "default" : "outline"}
+                      size="sm"
+                      className={cn(
+                        "text-xs py-2 px-3",
+                        formData.departureCity === city && "bg-zonekart-blue text-white"
+                      )}
+                      onClick={() => handleInputChange('departureCity', city)}
+                    >
+                      {city}
+                    </Button>
+                  ))}
+                </div>
+
+                {/* Autocomplete Search */}
                 <CityAutocomplete
                   value={formData.departureCity}
                   onChange={(value) => handleInputChange('departureCity', value)}
-                  placeholder="Search Indian cities..."
+                  placeholder="Or search for other Indian cities..."
                   label=""
                 />
               </div>
