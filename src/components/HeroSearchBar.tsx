@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useCallback, memo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Calendar, MapPin, Users, Clock } from 'lucide-react';
@@ -11,14 +11,14 @@ interface HeroSearchBarProps {
   onSearch?: (destination: string, duration: string) => void;
 }
 
-const HeroSearchBar = ({ onSearch }: HeroSearchBarProps) => {
+const HeroSearchBar = memo(({ onSearch }: HeroSearchBarProps) => {
   const [leavingFrom, setLeavingFrom] = useState('');
   const [destination, setDestination] = useState('');
   const [departureDate, setDepartureDate] = useState<Date>();
   const [duration, setDuration] = useState('');
   const [travelers, setTravelers] = useState('');
 
-  const handleSearch = () => {
+  const handleSearch = useCallback(() => {
     console.log('Search params:', {
       leavingFrom,
       destination,
@@ -30,7 +30,27 @@ const HeroSearchBar = ({ onSearch }: HeroSearchBarProps) => {
     if (onSearch && destination && duration) {
       onSearch(destination, duration);
     }
-  };
+  }, [onSearch, destination, duration, leavingFrom, departureDate, travelers]);
+
+  const handleLeavingFromChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setLeavingFrom(e.target.value);
+  }, []);
+
+  const handleDestinationChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setDestination(e.target.value);
+  }, []);
+
+  const handleDurationChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    setDuration(e.target.value);
+  }, []);
+
+  const handleTravelersChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    setTravelers(e.target.value);
+  }, []);
+
+  const handleDateSelect = useCallback((date: Date | undefined) => {
+    setDepartureDate(date);
+  }, []);
 
   return (
     <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-6 mx-4 max-w-6xl">
@@ -44,7 +64,7 @@ const HeroSearchBar = ({ onSearch }: HeroSearchBarProps) => {
           <Input
             placeholder="City name"
             value={leavingFrom}
-            onChange={(e) => setLeavingFrom(e.target.value)}
+            onChange={handleLeavingFromChange}
             className="border-gray-200 focus:border-zonekart-blue"
           />
         </div>
@@ -58,7 +78,7 @@ const HeroSearchBar = ({ onSearch }: HeroSearchBarProps) => {
           <Input
             placeholder="Destination name"
             value={destination}
-            onChange={(e) => setDestination(e.target.value)}
+            onChange={handleDestinationChange}
             className="border-gray-200 focus:border-zonekart-blue"
           />
         </div>
@@ -83,7 +103,7 @@ const HeroSearchBar = ({ onSearch }: HeroSearchBarProps) => {
               <CalendarComponent
                 mode="single"
                 selected={departureDate}
-                onSelect={setDepartureDate}
+                onSelect={handleDateSelect}
                 disabled={(date) => date < new Date()}
                 initialFocus
               />
@@ -99,7 +119,7 @@ const HeroSearchBar = ({ onSearch }: HeroSearchBarProps) => {
           </label>
           <select
             value={duration}
-            onChange={(e) => setDuration(e.target.value)}
+            onChange={handleDurationChange}
             className="w-full h-10 px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-zonekart-blue/20 focus:border-zonekart-blue"
           >
             <option value="">Select duration</option>
@@ -121,7 +141,7 @@ const HeroSearchBar = ({ onSearch }: HeroSearchBarProps) => {
           </label>
           <select
             value={travelers}
-            onChange={(e) => setTravelers(e.target.value)}
+            onChange={handleTravelersChange}
             className="w-full h-10 px-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-zonekart-blue/20 focus:border-zonekart-blue"
           >
             <option value="">Select travelers</option>
@@ -150,6 +170,8 @@ const HeroSearchBar = ({ onSearch }: HeroSearchBarProps) => {
       </div>
     </div>
   );
-};
+});
+
+HeroSearchBar.displayName = 'HeroSearchBar';
 
 export default HeroSearchBar;
