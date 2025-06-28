@@ -37,13 +37,14 @@ const TravelChatbot = () => {
 
   const initializeSession = async () => {
     try {
+      // Create a unique user ID with timestamp to ensure uniqueness
       const userId = `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       
       const { data: session, error } = await supabase
         .from('chat_sessions')
         .insert({
           user_id: userId,
-          session_name: 'Travel Planning Chat'
+          session_name: `Travel Chat ${new Date().toLocaleString()}`
         })
         .select()
         .single();
@@ -51,9 +52,10 @@ const TravelChatbot = () => {
       if (error) throw error;
       
       setSessionId(session.id);
+      console.log('Session initialized:', session.id);
       
       const welcomeMessage: Message = {
-        id: 'welcome',
+        id: `welcome_${Date.now()}`,
         role: 'assistant',
         content: `🌟 **Welcome to ZoneKart AI Travel Assistant!**
 
@@ -82,30 +84,44 @@ Just tell me where you'd like to go and I'll handle the rest! 🚀`,
     if (!inputMessage.trim() || isLoading || !sessionId) return;
 
     const userMessage: Message = {
-      id: Date.now().toString(),
+      id: `user_${Date.now()}`,
       role: 'user',
       content: inputMessage.trim(),
       timestamp: new Date()
     };
 
+    console.log('Sending message:', userMessage.content);
     setMessages(prev => [...prev, userMessage]);
+    const currentInput = inputMessage.trim();
     setInputMessage('');
     setIsLoading(true);
 
     try {
+      // Add timestamp to ensure unique requests
+      const requestPayload = {
+        message: currentInput,
+        sessionId: sessionId,
+        timestamp: Date.now(),
+        messageId: userMessage.id
+      };
+
+      console.log('Request payload:', requestPayload);
+
       const { data, error } = await supabase.functions.invoke('travel-agent', {
-        body: {
-          message: userMessage.content,
-          sessionId: sessionId
-        }
+        body: requestPayload
       });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Supabase function error:', error);
+        throw error;
+      }
+
+      console.log('Response received:', data);
 
       const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
+        id: `assistant_${Date.now()}`,
         role: 'assistant',
-        content: data.response,
+        content: data.response || "I apologize, but I didn't receive a proper response. Please try again.",
         timestamp: new Date()
       };
 
@@ -119,7 +135,7 @@ Just tell me where you'd like to go and I'll handle the rest! 🚀`,
       });
       
       const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
+        id: `error_${Date.now()}`,
         role: 'assistant',
         content: "I apologize, but I'm having trouble connecting right now. Please try again in a moment.",
         timestamp: new Date()
