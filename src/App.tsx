@@ -13,7 +13,6 @@ import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminCountryPackages from "./pages/AdminCountryPackages";
 import AdminCustomerImages from "./pages/AdminCustomerImages";
-import AITravel from "./pages/AITravel";
 import FloatingChatWidget from "./components/ai-travel/FloatingChatWidget";
 import NotFound from "./pages/NotFound";
 
@@ -31,7 +30,6 @@ const App = () => (
           <Route path="/countries/:countryName" element={<CountryDetail />} />
           <Route path="/packages" element={<CountryPackages />} />
           <Route path="/packages/:packageId" element={<CountryPackageDetail />} />
-          <Route path="/ai-travel" element={<AITravel />} />
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/packages" element={<AdminCountryPackages />} />

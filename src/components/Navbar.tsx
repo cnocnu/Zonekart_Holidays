@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Bot } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -40,17 +40,6 @@ const Navbar = () => {
               }`}
             >
               Packages
-            </Link>
-            <Link
-              to="/ai-travel"
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 ${
-                isActive('/ai-travel') 
-                  ? 'text-zonekart-blue bg-blue-50' 
-                  : 'text-gray-700 hover:text-zonekart-blue hover:bg-gray-50'
-              }`}
-            >
-              <Bot className="h-4 w-4" />
-              AI Travel
             </Link>
             <Link
               to="/contact"
@@ -101,18 +90,6 @@ const Navbar = () => {
               onClick={() => setIsOpen(false)}
             >
               Packages
-            </Link>
-            <Link
-              to="/ai-travel"
-              className={`block px-3 py-2 rounded-md text-base font-medium transition-colors flex items-center gap-2 ${
-                isActive('/ai-travel') 
-                  ? 'text-zonekart-blue bg-blue-50' 
-                  : 'text-gray-700 hover:text-zonekart-blue hover:bg-gray-50'
-              }`}
-              onClick={() => setIsOpen(false)}
-            >
-              <Bot className="h-4 w-4" />
-              AI Travel
             </Link>
             <Link
               to="/contact"
