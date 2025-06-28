@@ -1,3 +1,4 @@
+
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
@@ -180,8 +181,9 @@ function generateFlightSearchResponse(params: any, timestamp?: number) {
   const searchTime = timestamp ? new Date(timestamp).toLocaleString() : new Date().toLocaleString();
   const randomPrice1 = Math.floor(Math.random() * 20000) + 45000;
   const randomPrice2 = Math.floor(Math.random() * 25000) + 55000;
+  const uniqueId = Math.floor(Math.random() * 1000);
   
-  return `✈️ **Flight Search Results** (Updated: ${searchTime})
+  return `✈️ **Flight Search Results #${uniqueId}** (Updated: ${searchTime})
 
 **Route:** ${params.from} → ${params.to}
 **Departure:** ${params.dates}
@@ -210,8 +212,9 @@ function generateHotelSearchResponse(params: any, timestamp?: number) {
   const luxuryPrice = Math.floor(Math.random() * 3000) + 8000;
   const midPrice = Math.floor(Math.random() * 2000) + 4000;
   const budgetPrice = Math.floor(Math.random() * 1000) + 2000;
+  const uniqueId = Math.floor(Math.random() * 1000);
   
-  return `🏨 **Hotel Search Results for ${params.destination}** (Updated: ${searchTime})
+  return `🏨 **Hotel Search Results #${uniqueId} for ${params.destination}** (Updated: ${searchTime})
 
 ## 🌟 **Top Recommendations:**
 
@@ -244,8 +247,9 @@ function generateItineraryResponse(params: any, timestamp?: number) {
   const duration = params.duration || '5 days';
   const planTime = timestamp ? new Date(timestamp).toLocaleString() : new Date().toLocaleString();
   const totalBudget = Math.floor(Math.random() * 15000) + 25000;
+  const uniqueId = Math.floor(Math.random() * 1000);
   
-  return `🗺️ **${duration} ${destination} Itinerary** (Created: ${planTime})
+  return `🗺️ **${duration} ${destination} Itinerary #${uniqueId}** (Created: ${planTime})
 
 ## **Day 1: Arrival & City Center**
 **Morning:**
@@ -283,8 +287,9 @@ Want me to find flights and hotels for these dates? 🎯`;
 
 function generateGeneralTravelResponse(params: any, timestamp?: number) {
   const helpTime = timestamp ? new Date(timestamp).toLocaleString() : new Date().toLocaleString();
+  const uniqueId = Math.floor(Math.random() * 1000);
   
-  return `🌟 **I'm here to help plan your perfect trip!** (${helpTime})
+  return `🌟 **Travel Assistant Ready #${uniqueId}!** (${helpTime})
 
 I can assist you with:
 
@@ -318,8 +323,9 @@ Let's start planning your adventure! 🚀`;
 
 function generateDefaultResponse(message: string, timestamp?: number) {
   const responseTime = timestamp ? new Date(timestamp).toLocaleString() : new Date().toLocaleString();
+  const uniqueId = Math.floor(Math.random() * 1000);
   
-  return `🤔 **I'd love to help you with that!** (${responseTime})
+  return `🤔 **Help Request #${uniqueId}** (${responseTime})
 
 Could you tell me more about:
 • **Destination** - Where would you like to go?
@@ -334,77 +340,4 @@ Could you tell me more about:
 • 📧 "Email me complete Paris travel package"
 
 What can I help you plan today? 🌍`;
-}
-
-// ... keep existing code for helper functions (extractFlightParams, extractHotelParams, etc.)
-function extractFlightParams(message: string) {
-  const destinations = extractDestinations(message);
-  const dates = extractDates(message);
-  
-  return {
-    from: destinations.from || 'your location',
-    to: destinations.to || extractMainDestination(message),
-    dates: dates
-  };
-}
-
-function extractHotelParams(message: string) {
-  return {
-    destination: extractMainDestination(message),
-    checkIn: extractDates(message),
-    nights: extractDuration(message)
-  };
-}
-
-function extractItineraryParams(message: string) {
-  return {
-    destination: extractMainDestination(message),
-    duration: extractDuration(message)
-  };
-}
-
-function extractDestinations(message: string) {
-  const fromMatch = message.match(/from\s+([A-Za-z\s]+?)(?:\s+to\s|\s+$)/i);
-  const toMatch = message.match(/to\s+([A-Za-z\s]+?)(?:\s|$)/i);
-  
-  return {
-    from: fromMatch ? fromMatch[1].trim() : null,
-    to: toMatch ? toMatch[1].trim() : null
-  };
-}
-
-function extractMainDestination(message: string) {
-  const destinations = ['paris', 'london', 'tokyo', 'new york', 'dubai', 'mumbai', 'delhi', 'bangkok', 'singapore', 'bali', 'maldives'];
-  const lowerMessage = message.toLowerCase();
-  
-  for (const dest of destinations) {
-    if (lowerMessage.includes(dest)) {
-      return dest.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-    }
-  }
-  
-  // Extract any capitalized words as potential destinations
-  const words = message.split(' ');
-  for (const word of words) {
-    if (word.charAt(0) === word.charAt(0).toUpperCase() && word.length > 2) {
-      return word;
-    }
-  }
-  
-  return 'your destination';
-}
-
-function extractDuration(message: string) {
-  const durationMatch = message.match(/(\d+)[\s-]*(day|night|week)/i);
-  if (durationMatch) {
-    return `${durationMatch[1]} ${durationMatch[2]}${durationMatch[1] !== '1' ? 's' : ''}`;
-  }
-  return '5 days';
-}
-
-function extractDates(message: string) {
-  // Simple date extraction - in a real app, you'd use a more sophisticated approach
-  const today = new Date();
-  const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
-  return nextMonth.toLocaleDateString();
 }
