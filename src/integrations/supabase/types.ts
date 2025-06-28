@@ -51,6 +51,68 @@ export type Database = {
           },
         ]
       }
+      chat_messages: {
+        Row: {
+          content: string
+          created_at: string | null
+          id: string
+          metadata: Json | null
+          role: string
+          session_id: string | null
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          role: string
+          session_id?: string | null
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          role?: string
+          session_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_sessions: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          session_name: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          session_name?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          session_name?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       comments: {
         Row: {
           author_id: string | null
@@ -569,6 +631,104 @@ export type Database = {
           price_in_inr?: number
           travel_dates?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      travel_requests: {
+        Row: {
+          budget_range: string | null
+          created_at: string | null
+          departure_city: string | null
+          destination: string | null
+          flight_results: Json | null
+          hotel_results: Json | null
+          id: string
+          itinerary: Json | null
+          preferences: Json | null
+          session_id: string | null
+          status: string | null
+          travel_dates: Json | null
+          travelers_count: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          budget_range?: string | null
+          created_at?: string | null
+          departure_city?: string | null
+          destination?: string | null
+          flight_results?: Json | null
+          hotel_results?: Json | null
+          id?: string
+          itinerary?: Json | null
+          preferences?: Json | null
+          session_id?: string | null
+          status?: string | null
+          travel_dates?: Json | null
+          travelers_count?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          budget_range?: string | null
+          created_at?: string | null
+          departure_city?: string | null
+          destination?: string | null
+          flight_results?: Json | null
+          hotel_results?: Json | null
+          id?: string
+          itinerary?: Json | null
+          preferences?: Json | null
+          session_id?: string | null
+          status?: string | null
+          travel_dates?: Json | null
+          travelers_count?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_requests_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_preferences: {
+        Row: {
+          accessibility_needs: string[] | null
+          accommodation_type: string[] | null
+          activities: Json | null
+          budget_preference: string | null
+          created_at: string | null
+          dietary_restrictions: string[] | null
+          id: string
+          travel_style: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          accessibility_needs?: string[] | null
+          accommodation_type?: string[] | null
+          activities?: Json | null
+          budget_preference?: string | null
+          created_at?: string | null
+          dietary_restrictions?: string[] | null
+          id?: string
+          travel_style?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          accessibility_needs?: string[] | null
+          accommodation_type?: string[] | null
+          activities?: Json | null
+          budget_preference?: string | null
+          created_at?: string | null
+          dietary_restrictions?: string[] | null
+          id?: string
+          travel_style?: string | null
+          updated_at?: string | null
+          user_id?: string
         }
         Relationships: []
       }
