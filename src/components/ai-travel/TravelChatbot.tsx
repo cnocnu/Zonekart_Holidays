@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, Bot, User, Plane, MessageCircle } from "lucide-react";
+import { Send, Bot, User, Plane } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -37,7 +37,6 @@ const TravelChatbot = () => {
 
   const initializeSession = async () => {
     try {
-      // Create a new chat session
       const userId = `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       
       const { data: session, error } = await supabase
@@ -53,19 +52,18 @@ const TravelChatbot = () => {
       
       setSessionId(session.id);
       
-      // Add welcome message
       const welcomeMessage: Message = {
         id: 'welcome',
         role: 'assistant',
-        content: `🌟 Welcome to ZoneKart Adventures AI Travel Assistant! 
+        content: `🌟 **Welcome to ZoneKart AI Travel Assistant!**
 
-I'm here to help you plan the perfect trip! I can:
-✈️ Search for flights
-🏨 Find hotels and accommodations  
-🗺️ Create detailed itineraries
-📧 Email your travel plans
+I can help you with:
+• ✈️ **Flight searches** - Find the best deals
+• 🏨 **Hotel bookings** - Perfect accommodations  
+• 🗺️ **Custom itineraries** - Day-by-day plans
+• 📧 **Email delivery** - Get everything sent to you
 
-Where would you like to go? Just tell me your destination and I'll help you plan everything!`,
+Just tell me where you'd like to go and I'll handle the rest! 🚀`,
         timestamp: new Date()
       };
       
@@ -140,18 +138,34 @@ Where would you like to go? Just tell me your destination and I'll help you plan
     }
   };
 
+  const formatMessage = (content: string) => {
+    // Convert markdown-style formatting to HTML
+    let formatted = content
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/### (.*?)(\n|$)/g, '<h3 class="text-lg font-semibold mt-4 mb-2 text-zonekart-blue">$1</h3>')
+      .replace(/## (.*?)(\n|$)/g, '<h2 class="text-xl font-bold mt-4 mb-3 text-zonekart-blue">$1</h2>')
+      .replace(/# (.*?)(\n|$)/g, '<h1 class="text-2xl font-bold mt-4 mb-3 text-zonekart-blue">$1</h1>')
+      .replace(/• (.*?)(\n|$)/g, '<div class="flex items-start gap-2 my-1"><span class="text-zonekart-coral">•</span><span>$1</span></div>')
+      .replace(/- (.*?)(\n|$)/g, '<div class="flex items-start gap-2 my-1"><span class="text-zonekart-coral">-</span><span>$1</span></div>')
+      .replace(/\n\n/g, '<br><br>')
+      .replace(/\n/g, '<br>');
+    
+    return formatted;
+  };
+
   return (
-    <div className="max-w-4xl mx-auto p-4">
-      <Card className="h-[600px] flex flex-col">
-        <CardHeader className="border-b bg-gradient-to-r from-zonekart-blue to-zonekart-coral text-white">
-          <CardTitle className="flex items-center gap-2">
-            <Plane className="h-6 w-6" />
+    <div className="w-full h-full flex flex-col">
+      <Card className="flex-1 flex flex-col max-h-[600px]">
+        <CardHeader className="border-b bg-gradient-to-r from-zonekart-blue to-zonekart-coral text-white py-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Plane className="h-5 w-5" />
             AI Travel Assistant
-            <Bot className="h-5 w-5" />
+            <Bot className="h-4 w-4" />
           </CardTitle>
         </CardHeader>
         
-        <CardContent className="flex-1 flex flex-col p-0">
+        <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
           <ScrollArea className="flex-1 p-4">
             <div className="space-y-4">
               {messages.map((message) => (
@@ -168,16 +182,23 @@ Where would you like to go? Just tell me your destination and I'll help you plan
                   )}
                   
                   <div
-                    className={`max-w-[80%] rounded-lg px-4 py-2 ${
+                    className={`max-w-[85%] rounded-lg px-4 py-3 ${
                       message.role === 'user'
                         ? 'bg-zonekart-blue text-white'
-                        : 'bg-gray-100 text-gray-800'
+                        : 'bg-gray-50 text-gray-800 border'
                     }`}
                   >
-                    <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                      {message.content}
-                    </div>
-                    <div className="text-xs opacity-70 mt-1">
+                    <div 
+                      className="text-sm leading-relaxed"
+                      dangerouslySetInnerHTML={{ 
+                        __html: message.role === 'assistant' 
+                          ? formatMessage(message.content) 
+                          : message.content 
+                      }}
+                    />
+                    <div className={`text-xs mt-2 ${
+                      message.role === 'user' ? 'text-white/70' : 'text-gray-500'
+                    }`}>
                       {message.timestamp.toLocaleTimeString()}
                     </div>
                   </div>
@@ -195,11 +216,11 @@ Where would you like to go? Just tell me your destination and I'll help you plan
                   <div className="w-8 h-8 rounded-full bg-zonekart-blue flex items-center justify-center">
                     <Bot className="h-4 w-4 text-white" />
                   </div>
-                  <div className="bg-gray-100 rounded-lg px-4 py-2">
+                  <div className="bg-gray-50 rounded-lg px-4 py-3 border">
                     <div className="flex items-center gap-1">
-                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                      <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                      <div className="w-2 h-2 bg-zonekart-blue rounded-full animate-bounce"></div>
+                      <div className="w-2 h-2 bg-zonekart-blue rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                      <div className="w-2 h-2 bg-zonekart-blue rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
                     </div>
                   </div>
                 </div>
@@ -208,13 +229,13 @@ Where would you like to go? Just tell me your destination and I'll help you plan
             <div ref={messagesEndRef} />
           </ScrollArea>
           
-          <div className="border-t p-4">
+          <div className="border-t p-4 bg-white">
             <div className="flex gap-2">
               <Input
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder="Ask me anything about travel planning..."
+                placeholder="Ask me about your next adventure..."
                 disabled={isLoading}
                 className="flex-1"
               />
