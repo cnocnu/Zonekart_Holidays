@@ -873,13 +873,9 @@ const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
               <div>
                 <label className="block text-sm font-medium mb-2">Phone Number *</label>
                 <Input
-                  placeholder="Enter 10-digit phone number"
+                  placeholder="Enter your phone number"
                   value={formData.phone}
-                  maxLength={10}
-                  onChange={(e) => {
-                    const value = e.target.value.replace(/\D/g, '').slice(0, 10);
-                    handleInputChange('phone', value);
-                  }}
+                  onChange={(e) => handleInputChange('phone', e.target.value)}
                 />
               </div>
 

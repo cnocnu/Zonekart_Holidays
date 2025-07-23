@@ -18,7 +18,7 @@ import { Loader2 } from 'lucide-react';
 const contactFormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
   email: z.string().email({ message: 'Please enter a valid email address' }),
-  phone_number: z.string().regex(/^\d{10}$/, { message: 'Phone number must be exactly 10 digits' }),
+  phone_number: z.string().min(6, { message: 'Please enter a valid phone number' }),
   interested_package: z.string().min(1, { message: 'Please select a package' }),
   message: z.string().optional(),
 });
@@ -124,15 +124,7 @@ const ContactForm = () => {
               <FormItem>
                 <FormLabel>Phone Number</FormLabel>
                 <FormControl>
-                  <Input 
-                    placeholder="Enter 10-digit phone number" 
-                    maxLength={10}
-                    {...field}
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/\D/g, '').slice(0, 10);
-                      field.onChange(value);
-                    }}
-                  />
+                  <Input placeholder="Enter your phone number with country code" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
