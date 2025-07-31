@@ -20,24 +20,23 @@ const DateStep = ({ formData, updateFormData }: DateStepProps) => {
     const months = [];
     
     // Weather data for different months (generalized for popular destinations)
-    const monthWeatherData = {
-      0: { temp: '22°C', season: 'Cool winter' },
-      1: { temp: '24°C', season: 'Pleasant weather' },
-      2: { temp: '26°C', season: 'Spring season' },
-      3: { temp: '28°C', season: 'Perfect weather' },
-      4: { temp: '30°C', season: 'Peak season' },
-      5: { temp: '32°C', season: 'Summer vibes' },
-      6: { temp: '31°C', season: 'Monsoon season' },
-      7: { temp: '29°C', season: 'Rainy season' },
-      8: { temp: '27°C', season: 'Pleasant weather' },
-      9: { temp: '26°C', season: 'Best time to visit' },
-      10: { temp: '24°C', season: 'Cool & comfortable' },
-      11: { temp: '22°C', season: 'Holiday season' }
-    };
+    const monthWeatherData = [
+      { temp: '22°C', season: 'Cool winter' },      // Jan
+      { temp: '24°C', season: 'Pleasant weather' }, // Feb
+      { temp: '26°C', season: 'Spring season' },    // Mar
+      { temp: '28°C', season: 'Perfect weather' },  // Apr
+      { temp: '30°C', season: 'Peak season' },      // May
+      { temp: '32°C', season: 'Summer vibes' },     // Jun
+      { temp: '31°C', season: 'Monsoon season' },   // Jul
+      { temp: '29°C', season: 'Rainy season' },     // Aug
+      { temp: '27°C', season: 'Pleasant weather' }, // Sep
+      { temp: '26°C', season: 'Best time to visit' }, // Oct
+      { temp: '24°C', season: 'Cool & comfortable' }, // Nov
+      { temp: '22°C', season: 'Holiday season' }    // Dec
+    ];
 
     for (let i = 0; i < 12; i++) {
-      const monthDate = new Date(currentDate);
-      monthDate.setMonth(monthDate.getMonth() + i);
+      const monthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + i, 1);
       
       const monthName = monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
       const monthIndex = monthDate.getMonth();
