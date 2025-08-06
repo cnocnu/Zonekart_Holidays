@@ -871,12 +871,19 @@ const BookWithExpert = ({ triggerClassName }: BookWithExpertProps) => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2">Phone Number *</label>
+                <label className="block text-sm font-medium mb-2">Phone Number (10 digits) *</label>
                 <Input
-                  placeholder="Enter your phone number"
+                  placeholder="Enter 10-digit phone number"
                   value={formData.phone}
-                  onChange={(e) => handleInputChange('phone', e.target.value)}
+                  maxLength={10}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                    handleInputChange('phone', value);
+                  }}
                 />
+                {formData.phone && formData.phone.length !== 10 && (
+                  <p className="text-sm text-red-600 mt-1">Phone number must be exactly 10 digits</p>
+                )}
               </div>
 
               <div className="flex items-center space-x-2">
