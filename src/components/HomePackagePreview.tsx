@@ -83,7 +83,7 @@ const HomePackagePreview = () => {
           </h2>
           
           <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            Discover our most sought-after travel experiences. From exotic beaches to cultural adventures, 
+            Discover our most sought-after travel experiences. From exotic beaches to cultural holidays, 
             find your next unforgettable journey with our expertly curated packages.
           </p>
         </div>

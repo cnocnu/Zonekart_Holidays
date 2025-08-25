@@ -59,7 +59,7 @@ const CountryPackages = () => {
               
               <p className="text-xl md:text-2xl text-white/90 max-w-3xl mx-auto leading-relaxed">
                 Discover our handpicked selection of incredible travel experiences across the globe.
-                From exotic destinations to cultural adventures, find your perfect getaway today.
+                From exotic destinations to cultural holidays, find your perfect getaway today.
               </p>
             </div>
           </div>

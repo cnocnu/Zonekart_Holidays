@@ -13,7 +13,7 @@ const slides = [
   {
     image: "https://images.unsplash.com/photo-1512632578888-169bbbc64f33",
     title: "Experience Dubai",
-    subtitle: "Luxury, modernity, and desert adventures await",
+    subtitle: "Luxury, modernity, and desert holidays await",
     destination: "Dubai, UAE",
     rating: 4.9,
     experiences: "800+ Experiences"

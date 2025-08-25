@@ -172,7 +172,7 @@ const CountryDetail = () => {
               <div className="bg-zonekart-light-gray rounded-3xl p-12 max-w-md mx-auto">
                 <div className="text-6xl mb-4">🏝️</div>
                 <p className="text-xl text-gray-600">No packages found for {decodedName}</p>
-                <p className="text-gray-500 mt-2">Check back soon for new adventures!</p>
+                <p className="text-gray-500 mt-2">Check back soon for new holiday packages!</p>
               </div>
             </div>
           ) : (
@@ -186,7 +186,7 @@ const CountryDetail = () => {
                   </div>
                   <h2 className="text-4xl font-display font-bold mb-4">Available Travel Packages</h2>
                   <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-                    Handpicked adventures designed to give you the best of {decodedName}
+                    Handpicked holiday experiences designed to give you the best of {decodedName}
                   </p>
                 </div>
                 

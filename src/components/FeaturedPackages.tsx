@@ -35,7 +35,7 @@ const FeaturedPackages = () => {
           </h2>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto">
             Discover our handpicked selection of incredible travel experiences across Asia and India.
-            From tropical paradises to cultural adventures, we have something for everyone.
+            From tropical paradises to cultural holidays, we have something for everyone.
           </p>
           <p className="text-md text-zonekart-orange font-medium mt-2">
             Based in Vizianagaram, near Visakhapatnam, we specialize in both international and local tours.
